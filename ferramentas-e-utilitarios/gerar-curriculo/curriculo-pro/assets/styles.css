@@ -256,6 +256,8 @@ input:focus, textarea:focus, select:focus, button:focus-visible, [tabindex]:focu
 
 .selected-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
 .selected-actions .button:first-child { grid-column: 1 / -1; }
+.editor-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.editor-actions #pdfButton { grid-column: 1 / -1; }
 
 .share-preview {
   margin-top: 16px;
@@ -342,10 +344,11 @@ input:focus, textarea:focus, select:focus, button:focus-visible, [tabindex]:focu
 .range-row input { min-height: 32px; padding: 0; }
 
 .preview-header { display: flex; justify-content: space-between; gap: 18px; border-bottom: 2px solid #111; padding-bottom: 12px; }
+.preview-header-details { flex: 1 1 auto; min-width: 0; }
 .preview-header h1 { margin: 0; font-size: 1.7rem; text-transform: uppercase; }
 .preview-header p { margin: 4px 0 0; }
 .preview-photo { width: 32mm; height: 42mm; object-fit: cover; border: 1px solid #999; flex: 0 0 auto; }
-.preview-contact { margin: 12px 0; font-size: .88rem; }
+.preview-contact, .preview-personal-details { font-size: .88rem; overflow-wrap: anywhere; }
 .preview-section { margin-top: 15px; }
 .preview-section h2 { margin: 0 0 7px; padding-bottom: 4px; border-bottom: 1px solid #777; font-size: 1rem; text-transform: uppercase; }
 .preview-section p { margin: 0; white-space: pre-line; font-size: .9rem; }
@@ -383,6 +386,8 @@ input:focus, textarea:focus, select:focus, button:focus-visible, [tabindex]:focu
   .client-shell { padding-inline: 8px; }
   .selected-actions { grid-template-columns: 1fr; }
   .selected-actions .button:first-child { grid-column: auto; }
+  .editor-actions { grid-template-columns: 1fr; }
+  .editor-actions #pdfButton { grid-column: auto; }
 }
 
 @media print {

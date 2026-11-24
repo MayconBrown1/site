@@ -1,0 +1,268 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      // UID autorizado, copiado em Authentication > Users no Firebase Console.
+      // Para mais de um administrador, adicione outros UIDs à lista.
+      return request.auth != null
+        && request.auth.uid in [
+          'pbx802RoDRa6uSFKXliRZJkKHMo2'
+        ];
+    }
+
+    function validText(value, maxSize) {
+      return value is string && value.size() <= maxSize;
+    }
+
+    function validRequiredText(value, minSize, maxSize) {
+      return value is string && value.size() >= minSize && value.size() <= maxSize;
+    }
+
+    function validPersonal(personal) {
+      return personal is map
+        && personal.keys().hasAll(['name', 'phone', 'email', 'birthDate', 'maritalStatus'])
+        && personal.keys().hasOnly(['name', 'phone', 'email', 'birthDate', 'maritalStatus'])
+        && validRequiredText(personal.name, 2, 120)
+        && validRequiredText(personal.phone, 8, 30)
+        && validText(personal.email, 160)
+        && validText(personal.birthDate, 10)
+        && validText(personal.maritalStatus, 40);
+    }
+
+    function validAddress(address) {
+      return address is map
+        && address.keys().hasAll(['street', 'number', 'neighborhood', 'city', 'state'])
+        && address.keys().hasOnly(['street', 'number', 'neighborhood', 'city', 'state'])
+        && validText(address.street, 160)
+        && validText(address.number, 20)
+        && validText(address.neighborhood, 100)
+        && validText(address.city, 100)
+        && validText(address.state, 2);
+    }
+
+    function validExperience(item) {
+      return item is map
+        && item.keys().hasAll(['company', 'role', 'period', 'activities'])
+        && item.keys().hasOnly(['company', 'role', 'period', 'activities'])
+        && validText(item.company, 120)
+        && validText(item.role, 120)
+        && validText(item.period, 80)
+        && validText(item.activities, 1000);
+    }
+
+    function validExperienceAt(data, index) {
+      return data.experiences.size() <= index || validExperience(data.experiences[index]);
+    }
+
+    function validExperiences(data) {
+      return data.experiences is list
+        && data.experiences.size() <= 8
+        && validExperienceAt(data, 0)
+        && validExperienceAt(data, 1)
+        && validExperienceAt(data, 2)
+        && validExperienceAt(data, 3)
+        && validExperienceAt(data, 4)
+        && validExperienceAt(data, 5)
+        && validExperienceAt(data, 6)
+        && validExperienceAt(data, 7);
+    }
+
+    function validEducationItem(item) {
+      return item is map
+        && item.keys().hasAll(['level', 'institution', 'status', 'period'])
+        && item.keys().hasOnly(['level', 'institution', 'status', 'period'])
+        && validText(item.level, 120)
+        && validText(item.institution, 160)
+        && validText(item.status, 60)
+        && validText(item.period, 80);
+    }
+
+    function validEducationAt(data, index) {
+      return data.education.size() <= index || validEducationItem(data.education[index]);
+    }
+
+    function validEducation(data) {
+      return data.education is list
+        && data.education.size() <= 8
+        && validEducationAt(data, 0)
+        && validEducationAt(data, 1)
+        && validEducationAt(data, 2)
+        && validEducationAt(data, 3)
+        && validEducationAt(data, 4)
+        && validEducationAt(data, 5)
+        && validEducationAt(data, 6)
+        && validEducationAt(data, 7);
+    }
+
+    function validCourse(item) {
+      return item is map
+        && item.keys().hasAll(['name', 'institution', 'workload', 'year'])
+        && item.keys().hasOnly(['name', 'institution', 'workload', 'year'])
+        && validText(item.name, 160)
+        && validText(item.institution, 160)
+        && validText(item.workload, 40)
+        && validText(item.year, 20);
+    }
+
+    function validCourseAt(data, index) {
+      return data.courses.size() <= index || validCourse(data.courses[index]);
+    }
+
+    function validCourses(data) {
+      return data.courses is list
+        && data.courses.size() <= 12
+        && validCourseAt(data, 0)
+        && validCourseAt(data, 1)
+        && validCourseAt(data, 2)
+        && validCourseAt(data, 3)
+        && validCourseAt(data, 4)
+        && validCourseAt(data, 5)
+        && validCourseAt(data, 6)
+        && validCourseAt(data, 7)
+        && validCourseAt(data, 8)
+        && validCourseAt(data, 9)
+        && validCourseAt(data, 10)
+        && validCourseAt(data, 11);
+    }
+
+    function validStatus(status) {
+      return status is string
+        && status in ['novo', 'em_atendimento', 'concluido'];
+    }
+
+    function validResumeCore(data) {
+      return validPersonal(data.personal)
+        && validAddress(data.address)
+        && validRequiredText(data.objective, 2, 160)
+        && validText(data.summary, 1500)
+        && data.firstJob is bool
+        && validExperiences(data)
+        && validEducation(data)
+        && validCourses(data)
+        && validText(data.skills, 1000)
+        && validText(data.languages, 500)
+        && validText(data.cnh, 40)
+        && validText(data.availability, 300);
+    }
+
+    function validSubmission(data) {
+      return data.keys().hasAll([
+          'schemaVersion', 'status', 'createdAt', 'updatedAt', 'personal',
+          'address', 'objective', 'summary', 'firstJob', 'experiences',
+          'education', 'courses', 'skills', 'languages', 'cnh',
+          'availability', 'consent', 'source'
+        ])
+        && data.keys().hasOnly([
+          'schemaVersion', 'status', 'createdAt', 'updatedAt', 'personal',
+          'address', 'objective', 'summary', 'firstJob', 'experiences',
+          'education', 'courses', 'skills', 'languages', 'cnh',
+          'availability', 'consent', 'source', 'previewId'
+        ])
+        && data.schemaVersion is int
+        && data.schemaVersion == 1
+        && validStatus(data.status)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && validResumeCore(data)
+        && data.consent is bool
+        && data.consent == true
+        && data.source is string
+        && data.source in ['formulario_publico', 'painel_admin']
+        && validText(data.get('previewId', ''), 64);
+    }
+
+    function validPreviewResume(data) {
+      return data.keys().hasAll([
+          'personal', 'address', 'objective', 'summary', 'firstJob',
+          'experiences', 'education', 'courses', 'skills', 'languages',
+          'cnh', 'availability'
+        ])
+        && data.keys().hasOnly([
+          'personal', 'address', 'objective', 'summary', 'firstJob',
+          'experiences', 'education', 'courses', 'skills', 'languages',
+          'cnh', 'availability'
+        ])
+        && validResumeCore(data);
+    }
+
+    function validPreview(data) {
+      return data.keys().hasAll([
+          'schemaVersion', 'resume', 'submissionId', 'createdAt',
+          'updatedAt', 'expiresAt', 'photoDataUrl', 'watermark'
+        ])
+        && data.keys().hasOnly([
+          'schemaVersion', 'resume', 'submissionId', 'createdAt',
+          'updatedAt', 'expiresAt', 'photoDataUrl', 'watermark'
+        ])
+        && data.schemaVersion is int
+        && data.schemaVersion == 1
+        && validPreviewResume(data.resume)
+        && validRequiredText(data.submissionId, 1, 160)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && data.expiresAt is timestamp
+        && validText(data.photoDataUrl, 240000)
+        && data.watermark is map
+        && data.watermark.keys().hasAll(['text', 'imageDataUrl', 'opacity'])
+        && data.watermark.keys().hasOnly(['text', 'imageDataUrl', 'opacity'])
+        && validText(data.watermark.text, 40)
+        && validText(data.watermark.imageDataUrl, 100000)
+        && data.watermark.opacity is number
+        && data.watermark.opacity >= 0.04
+        && data.watermark.opacity <= 0.18
+        && data.photoDataUrl.size() + data.watermark.imageDataUrl.size() <= 340000
+        && data.expiresAt > request.time;
+    }
+
+    match /curriculos/{submissionId} {
+      // O público pode criar, mas não listar, ler, alterar ou excluir.
+      allow create: if validSubmission(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && (
+          (request.auth == null
+            && request.resource.data.source == 'formulario_publico'
+            && request.resource.data.status == 'novo')
+          ||
+          (isAdmin()
+            && request.resource.data.source == 'painel_admin'
+            && request.resource.data.status in ['em_atendimento', 'concluido'])
+        );
+
+      // Somente UIDs da lista administrativa podem consultar os envios.
+      allow get, list: if isAdmin();
+
+      // O administrador pode editar dados/status, mas não trocar a data original.
+      allow update: if isAdmin()
+        && validSubmission(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time;
+
+      allow delete: if isAdmin();
+    }
+
+    match /previews/{previewId} {
+      // O link aleatório permite buscar apenas um documento conhecido.
+      // Listar ou pesquisar a coleção inteira continua bloqueado.
+      allow get: if isAdmin() || resource.data.expiresAt > request.time;
+      allow list: if false;
+
+      allow create: if isAdmin()
+        && validPreview(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && validPreview(request.resource.data)
+        && request.resource.data.updatedAt == request.time;
+
+      allow delete: if isAdmin();
+    }
+
+    // Qualquer outra coleção fica bloqueada por padrão.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

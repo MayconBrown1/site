@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#111111">
   <meta name="robots" content="noindex,nofollow">
   <title>Painel de currículos | Brown</title>
-  <link rel="stylesheet" href="assets/styles.css">
+  <link rel="stylesheet" href="assets/styles.css?v=20261123-save-header">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
 <body class="admin-page">
@@ -44,7 +44,7 @@
       <div class="admin-shell">
         <div class="admin-grid">
           <aside class="admin-panel inbox" aria-labelledby="inbox-title">
-            <h2 id="inbox-title">Formulários recebidos</h2>
+            <h2 id="inbox-title">Clientes e currículos</h2>
             <div class="inbox-toolbar">
               <select id="statusFilter" aria-label="Filtrar por situação">
                 <option value="todos">Todos</option>
@@ -199,7 +199,11 @@
                 </div>
               </section>
 
-              <button id="pdfButton" class="button" type="button">Baixar currículo em PDF</button>
+              <div class="editor-actions">
+                <button id="newResumeButton" class="button secondary" type="button">Novo currículo</button>
+                <button id="saveResumeButton" class="button success" type="button">Salvar currículo</button>
+                <button id="pdfButton" class="button" type="button">Baixar currículo em PDF</button>
+              </div>
               <p id="editorStatus" class="status-message" role="status" aria-live="polite"></p>
             </form>
           </section>
@@ -213,13 +217,14 @@
                   <img id="previewWatermarkImage" alt="" hidden>
                 </div>
                 <header class="preview-header">
-                  <div>
+                  <div class="preview-header-details">
                     <h1 id="previewName">NOME COMPLETO</h1>
                     <p id="previewObjective">Objetivo profissional</p>
+                    <p id="previewContact" class="preview-contact"></p>
+                    <p id="previewPersonalDetails" class="preview-personal-details"></p>
                   </div>
                   <img id="previewPhoto" class="preview-photo" alt="Foto do candidato" hidden>
                 </header>
-                <p id="previewContact" class="preview-contact"></p>
                 <section class="preview-section"><h2>Resumo profissional</h2><p id="previewSummary"></p></section>
                 <section class="preview-section"><h2>Experiência profissional</h2><div id="previewExperiences"></div></section>
                 <section class="preview-section"><h2>Formação acadêmica</h2><div id="previewEducation"></div></section>
@@ -235,7 +240,7 @@
     </div>
   </main>
 
-  <script src="assets/forms.js"></script>
+  <script src="assets/forms.js?v=20261123-save-header"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
     import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js";
@@ -421,6 +426,84 @@
       document.getElementById("editor-title").scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
+    function resetEditor() {
+      selectedId = null;
+      currentPreviewToken = "";
+      document.getElementById("resumeForm").reset();
+      ResumeForms.resetDynamicFields();
+      clearPhoto();
+      watermarkImageDataUrl = "";
+      document.getElementById("watermarkImageName").textContent = "A imagem escolhida tem prioridade sobre o texto e não é enviada ao Firebase.";
+      document.getElementById("customWatermarkField").hidden = true;
+      document.getElementById("watermarkOpacityValue").value = "8%";
+      selectedInfo.textContent = "Novo currículo. Preencha os dados e clique em Salvar currículo.";
+      updatePreviewControls();
+      renderInbox();
+      schedulePreview();
+      setEditorStatus("Campos prontos para um novo currículo.", "success");
+      document.getElementById("name").focus();
+    }
+
+    async function saveResume() {
+      const data = ResumeForms.collectData();
+      const required = [
+        ["name", data.personal.name, "Informe o nome antes de salvar."],
+        ["phone", data.personal.phone, "Informe o telefone antes de salvar."],
+        ["objective", data.objective, "Informe o cargo ou a área antes de salvar."]
+      ];
+      const missing = required.find((entry) => !entry[1]);
+      if (missing) {
+        setEditorStatus(missing[2], "error");
+        document.getElementById(missing[0]).focus();
+        return;
+      }
+
+      const button = document.getElementById("saveResumeButton");
+      const item = currentSubmission();
+      const payload = {
+        schemaVersion: 1,
+        status: item?.data.status || "em_atendimento",
+        personal: data.personal,
+        address: data.address,
+        objective: data.objective,
+        summary: data.summary,
+        firstJob: data.firstJob,
+        experiences: data.experiences,
+        education: data.education,
+        courses: data.courses,
+        skills: data.skills,
+        languages: data.languages,
+        cnh: data.cnh,
+        availability: data.availability,
+        consent: true,
+        source: item?.data.source || "painel_admin",
+        previewId: currentPreviewToken || "",
+        updatedAt: serverTimestamp()
+      };
+
+      button.disabled = true;
+      button.textContent = "Salvando...";
+      try {
+        if (item) {
+          await updateDoc(doc(db, "curriculos", item.id), payload);
+        } else {
+          const newRef = doc(collection(db, "curriculos"));
+          const batch = writeBatch(db);
+          batch.set(newRef, { ...payload, createdAt: serverTimestamp() });
+          await batch.commit();
+          selectedId = newRef.id;
+          selectedInfo.textContent = `Currículo de ${data.personal.name} salvo. Ele ficará disponível na lista lateral.`;
+          renderInbox();
+        }
+        setEditorStatus("Currículo salvo no painel.", "success");
+      } catch (error) {
+        setEditorStatus("Não foi possível salvar. Publique as regras atualizadas do Firestore e tente novamente.", "error");
+      } finally {
+        button.disabled = false;
+        button.textContent = "Salvar currículo";
+      }
+    }
+
     function startInbox() {
       if (unsubscribeInbox) unsubscribeInbox();
       const inboxQuery = query(collection(db, "curriculos"), orderBy("createdAt", "desc"), limit(100));
@@ -454,6 +537,8 @@
     document.getElementById("fillButton").addEventListener("click", () => {
       if (selectedId) selectAndFill(selectedId);
     });
+    document.getElementById("newResumeButton").addEventListener("click", resetEditor);
+    document.getElementById("saveResumeButton").addEventListener("click", saveResume);
 
     function randomToken() {
       const bytes = crypto.getRandomValues(new Uint8Array(24));
@@ -854,31 +939,42 @@
         else addWrapped(body, { size: 10, lineHeight: 4.7 });
       }
 
-      pdf.setFont("helvetica", "bold");
-      pdf.setFontSize(19);
-      const nameWidth = photoDataUrl ? contentWidth - 42 : contentWidth;
-      const nameLines = pdf.splitTextToSize(data.personal.name.toUpperCase(), nameWidth);
-      pdf.text(nameLines, margin, y);
-      y += nameLines.length * 8;
-      if (data.objective) {
-        pdf.setFont("helvetica", "normal");
-        pdf.setFontSize(11);
-        const objectiveLines = pdf.splitTextToSize(data.objective, nameWidth);
-        pdf.text(objectiveLines, margin, y);
-        y += objectiveLines.length * 5;
+      const headerTop = 18;
+      const photoWidth = 32;
+      const photoHeight = 42;
+      const headerGap = 10;
+      const headerWidth = photoDataUrl ? contentWidth - photoWidth - headerGap : contentWidth;
+      let headerY = headerTop;
+
+      function addHeaderText(text, options = {}) {
+        if (!text) return;
+        const size = options.size || 9;
+        const style = options.style || "normal";
+        const lineHeight = options.lineHeight || 4.3;
+        pdf.setFont("helvetica", style);
+        pdf.setFontSize(size);
+        const lines = pdf.splitTextToSize(String(text), headerWidth);
+        pdf.text(lines, margin, headerY);
+        headerY += lines.length * lineHeight;
       }
-      if (photoDataUrl) {
-        try { pdf.addImage(photoDataUrl, "JPEG", pageWidth - margin - 32, 16, 32, 42, undefined, "FAST"); } catch (error) { /* PDF continua sem foto. */ }
-        y = Math.max(y, 61);
+
+      addHeaderText(data.personal.name.toUpperCase(), { size: 19, style: "bold", lineHeight: 8 });
+      if (data.objective) {
+        addHeaderText(data.objective, { size: 11, lineHeight: 5 });
+        headerY += 1;
       }
 
       const contact = ResumeForms.nonEmptyParts([data.personal.phone, data.personal.email, ResumeForms.formatAddress(data)], " | ");
-      addWrapped(contact, { size: 9, lineHeight: 4.3 });
+      addHeaderText(contact, { size: 9, lineHeight: 4.3 });
       const personalDetails = ResumeForms.nonEmptyParts([
         data.personal.birthDate ? `Nascimento: ${data.personal.birthDate.split("-").reverse().join("/")}` : "",
-        data.personal.maritalStatus
+        data.personal.maritalStatus ? `Estado civil: ${data.personal.maritalStatus}` : ""
       ], " | ");
-      addWrapped(personalDetails, { size: 9, lineHeight: 4.3 });
+      addHeaderText(personalDetails, { size: 9, lineHeight: 4.3 });
+      if (photoDataUrl) {
+        try { pdf.addImage(photoDataUrl, "JPEG", pageWidth - margin - photoWidth, headerTop - 2, photoWidth, photoHeight, undefined, "FAST"); } catch (error) { /* PDF continua sem foto. */ }
+      }
+      y = Math.max(headerY, photoDataUrl ? headerTop - 2 + photoHeight : headerY) + 3;
 
       addSection("Resumo profissional", data.summary);
       if (data.firstJob || data.experiences.length) addSection("Experiência profissional", () => {

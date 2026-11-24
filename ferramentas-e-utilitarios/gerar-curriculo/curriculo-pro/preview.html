@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#2b2b2b">
   <meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
   <title>Pré-visualização do currículo</title>
-  <link rel="stylesheet" href="assets/styles.css?v=20261120-a4">
+  <link rel="stylesheet" href="assets/styles.css?v=20261123-save-header">
 </head>
 <body class="public-preview-body">
   <main class="public-preview-shell">
@@ -30,13 +30,14 @@
           <img id="previewWatermarkImage" alt="" hidden>
         </div>
         <header class="preview-header">
-          <div>
+          <div class="preview-header-details">
             <h1 id="previewName">NOME COMPLETO</h1>
             <p id="previewObjective">Objetivo profissional</p>
+            <p id="previewContact" class="preview-contact"></p>
+            <p id="previewPersonalDetails" class="preview-personal-details"></p>
           </div>
           <img id="previewPhoto" class="preview-photo" alt="" hidden>
         </header>
-        <p id="previewContact" class="preview-contact"></p>
         <section class="preview-section"><h2>Resumo profissional</h2><p id="previewSummary"></p></section>
         <section class="preview-section"><h2>Experiência profissional</h2><div id="previewExperiences"></div></section>
         <section class="preview-section"><h2>Formação acadêmica</h2><div id="previewEducation"></div></section>
@@ -48,7 +49,7 @@
     </div>
   </main>
 
-  <script src="assets/forms.js"></script>
+  <script src="assets/forms.js?v=20261123-save-header"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
     import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js";

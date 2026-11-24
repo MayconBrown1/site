@@ -3,10 +3,10 @@
 O projeto tem duas páginas ligadas à coleção `curriculos` do Cloud Firestore:
 
 - `cliente.html`: formulário público, simples e mobile-first. Só cria um novo envio; não lê nenhum dado e não gera PDF.
-- `admin.html`: login administrativo por e-mail/senha, caixa de entrada, preenchimento automático, edição local e geração de PDF.
-- `preview.html`: visualização temporária por link aleatório, sem foto e sem botões de impressão/download.
+- `admin.html`: login administrativo por e-mail/senha, lista de clientes, preenchimento automático, salvamento das alterações e geração de PDF.
+- `preview.html`: visualização temporária por link aleatório, com a foto e a marca d'água escolhidas no painel, sem botões de impressão/download.
 
-A foto não passa pelo Firebase. O cliente recebe a instrução de enviá-la por WhatsApp, e o administrador escolhe o arquivo localmente apenas na hora de gerar o PDF.
+A foto nunca é enviada pelo formulário público. O cliente recebe a instrução de enviá-la por WhatsApp, e o administrador escolhe o arquivo localmente. Ela só passa pelo Firestore, comprimida, quando o administrador cria uma visualização temporária para o cliente.
 
 O campo de escolaridade inclui opções de completo/incompleto e **Sem escolaridade formal** para quem nunca frequentou a escola.
 
@@ -41,7 +41,7 @@ firebase deploy --only firestore:rules
 
 As regras fazem o seguinte:
 
-- visitante sem login: somente `create` na coleção `curriculos`;
+- visitante sem login: somente `create` de formulário público na coleção `curriculos`;
 - visitante: sem `get`, `list`, `update` ou `delete`;
 - UID administrativo: leitura, atualização e exclusão;
 - validação de campos, tipos, tamanhos, quantidades máximas, situação e timestamps do servidor;
@@ -86,7 +86,6 @@ No painel, selecione um envio e use **Gerar link de visualização**. O link:
 - usa um token aleatório de alta entropia e não permite listar outras visualizações;
 - expira para leitura em 7 dias;
 - pode ser atualizado ou revogado pelo painel;
-- não inclui a foto, mantendo o acordo de não armazená-la online;
 - inclui temporariamente a foto escolhida no painel e a marca d’água configurada;
 - tem bloqueios de impressão/download.
 
@@ -118,8 +117,9 @@ O App Check reduz abuso, mas não garante a eliminação total. Em caso de ataqu
 - Os dados são pessoais. Mantenha apenas o necessário, apague envios concluídos quando não forem mais úteis e restrinja o acesso à conta administrativa.
 - A sessão administrativa usa persistência por aba/sessão, reduzindo o risco de permanecer conectada indefinidamente em computador compartilhado.
 - O painel carrega os 100 envios mais recentes para evitar leituras ilimitadas.
-- A foto escolhida no painel fica somente no navegador e no PDF gerado; ela não é enviada ao Firestore nem ao Storage.
-- A marca d'água pode ser um texto pronto, texto personalizado ou imagem local, com transparência ajustável. Ela aparece no centro da prévia administrativa e em todas as páginas do PDF, sem ser enviada ao Firebase.
+- Os dados de texto podem ser criados ou atualizados pelo botão **Salvar currículo** e permanecem na lista lateral. Use **Novo currículo** para cadastrar uma pessoa diretamente pelo painel.
+- A foto escolhida no painel fica no navegador e no PDF. Somente ao gerar a visualização do cliente ela é comprimida e gravada temporariamente no Firestore; o projeto não usa Firebase Storage.
+- A marca d'água pode ser um texto pronto, texto personalizado ou imagem local, com transparência ajustável. Ela aparece no centro da prévia administrativa e em todas as páginas do PDF; ao gerar o link, também é incluída temporariamente na visualização do cliente.
 
 ## 7. Teste rápido
 
@@ -127,8 +127,10 @@ O App Check reduz abuso, mas não garante a eliminação total. Em caso de ataqu
 2. Confirme que não é possível consultar a coleção sem login.
 3. Abra `admin.html`, entre com a conta cujo UID está nas regras e clique no cartão recebido.
 4. Confira se todos os campos foram preenchidos.
-5. Edite algum dado, escolha uma foto local e gere o PDF.
-6. Gere um link de visualização, abra-o em uma janela anônima e teste a expiração/revogação.
-7. Teste “Marcar concluído” e “Excluir envio”. Excluir um envio também exclui a visualização vinculada.
+5. Edite algum dado e clique em **Salvar currículo**; recarregue o painel e confirme que o cliente continua na lateral.
+6. Use **Novo currículo**, preencha nome, telefone e cargo/área e salve para testar o cadastro direto pelo painel.
+7. Escolha uma foto local e gere o PDF. Confira se endereço, nascimento e estado civil ficam ao lado da foto.
+8. Gere um link de visualização, abra-o em uma janela anônima e teste a expiração/revogação.
+9. Teste “Marcar concluído” e “Excluir envio”. Excluir um envio também exclui a visualização vinculada.
 
 Se o formulário público mostrar erro de permissão, confira se as regras foram publicadas e se os nomes/tamanhos dos campos não foram alterados sem atualizar `firestore.rules`.

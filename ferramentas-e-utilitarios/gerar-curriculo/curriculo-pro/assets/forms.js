@@ -289,6 +289,10 @@
     setText("previewName", data.personal?.name, "NOME COMPLETO");
     setText("previewObjective", data.objective, "Objetivo profissional");
     setText("previewContact", nonEmptyParts([data.personal?.phone, data.personal?.email, formatAddress(data)], " | "));
+    setText("previewPersonalDetails", nonEmptyParts([
+      data.personal?.birthDate ? `Nascimento: ${data.personal.birthDate.split("-").reverse().join("/")}` : "",
+      data.personal?.maritalStatus ? `Estado civil: ${data.personal.maritalStatus}` : ""
+    ], " | "));
     setText("previewSummary", data.summary);
     setText("previewSkills", data.skills);
     setText("previewLanguages", data.languages);
