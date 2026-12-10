@@ -68,10 +68,17 @@ if (!category || !id) {
       price.className = "price-large";
       price.textContent = formatPrice(product.valor);
       panel.append(title, description, price);
-      if (product.link) {
+      // Palmeiras 0014: keep the verified checkout when the catalog still uses the old sale page.
+      const checkoutUrl = catalog.itemLabel === "matriz"
+        && category === "esportes"
+        && id === "ecBQyeP47fqRxmkUW6PY"
+        && /^(?:(?:https?:)?\/\/(?:www\.)?mayconbrown\.com\.br)?\/?matriz-bordado\/0014(?:\/index\.html|\/)?(?:[?#].*)?$/i.test(String(product.link || "").trim())
+        ? "https://pay.cakto.com.br/5xL4YZ6"
+        : product.link;
+      if (checkoutUrl) {
         const buy = document.createElement("a");
         buy.className = "button button-primary";
-        buy.href = product.link;
+        buy.href = checkoutUrl;
         buy.target = "_blank";
         buy.rel = "noopener noreferrer";
         buy.textContent = "Comprar agora";
