@@ -3,3 +3,6 @@
 [data-mb-admin-menu] #badge-desktop {top:-6px;right:-6px}
 [data-mb-admin-menu] #badge-mobile {top:50%;right:12px;transform:translateY(-50%);animation:none}
 [data-mb-admin-menu] button[aria-controls="mobile-menu"]:focus-visible {outline:2px solid var(--mb-green);outline-offset:3px}
+[data-mb-admin-menu] .mb-menu-logout {margin-top:4px;padding:10px 12px;text-align:left;width:100%;border:1px solid #eac5c8;border-radius:8px;color:#982439;background:#fdf0f0;font:620 .95rem/1.35 var(--mb-font);cursor:pointer}
+[data-mb-admin-menu] .mb-menu-logout:hover {background:#f9dede}
+[data-mb-admin-menu] .mb-menu-logout:focus-visible {outline:2px solid #982439;outline-offset:2px}

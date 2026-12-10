@@ -53,7 +53,7 @@
 </style>
 
   <link rel="stylesheet" href="/img/brown-theme-v1.css">
-  <link rel="stylesheet" href="/img/brown-admin-menu.css">
+  <link rel="stylesheet" href="/img/brown-admin-menu.css?v=2">
   <script defer src="/img/brown-theme-v1.js"></script>
 </head>
 <body data-mb-theme="admin" class="bg-gray-50 text-gray-800">
@@ -92,6 +92,7 @@
   <a href="/painel-mensagens.html" class="hover:text-indigo-600">Contato</a>
   <span id="badge-mobile" class="badge-notif hidden">0</span>
 </span>
+        <button id="logout" class="mb-menu-logout" type="button">Sair</button>
       </nav>
     </div>
   </header>
@@ -752,10 +753,6 @@
   </section>
 
 
-  <!-- Botão flutuante de Sair -->
-  <button id="logout" class="fixed top-14 right-14 bg-red-600 hover:bg-red-700 text-white font-semibold px-4 py-2 rounded-full shadow-lg z-50">
-    Sair
-  </button>
 
   <!-- Firebase Auth: Proteção e Logout -->
   <script type="module">

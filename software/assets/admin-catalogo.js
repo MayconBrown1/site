@@ -36,7 +36,7 @@ if (!category) {
           <div><span class="eyebrow">Catálogo em tempo real</span><h1>Gerenciar ${meta.label}</h1></div>
           <div class="form-actions">
             <a class="button button-secondary" href="${categoryUrl(category)}" target="_blank" rel="noopener">Abrir página pública</a>
-            <button class="button button-danger" id="logout" type="button">Sair</button>
+            <button class="button button-danger" id="logout" type="button" style="justify-content:flex-start">Sair</button>
           </div>
         </div>
 
@@ -72,6 +72,9 @@ if (!category) {
     </main>`;
 
   setupMenu();
+  const adminMenu = document.querySelector(".site-header [data-nav-links]");
+  adminMenu.querySelector('a[href="/admin/"]').textContent = "Início";
+  adminMenu.querySelector('a[href="/painel-mensagens.html"]').textContent = "Contato";
   const sessionView = document.querySelector("#session-view");
   const adminView = document.querySelector("#admin-view");
   const productForm = document.querySelector("#product-form");
@@ -271,6 +274,7 @@ if (!category) {
         return;
       }
 
+      adminMenu.append(document.querySelector("#logout"));
       sessionView.hidden = true;
       adminView.hidden = false;
       try {
