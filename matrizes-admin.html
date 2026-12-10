@@ -46,17 +46,19 @@
         }
       </script>
       <link rel="stylesheet" href="/img/brown-theme-v1.css">
+      <link rel="stylesheet" href="/img/brown-admin-menu.css">
+      <script defer src="/img/brown-theme-v1.js"></script>
 </head>
     <body data-mb-theme="admin" class="bg-gray-50 text-gray-800">
       <!-- Navbar -->
-  <header class="bg-white shadow-md sticky top-0 z-50">
+  <header data-mb-compact data-mb-admin-menu class="bg-white shadow-md sticky top-0 z-50">
     <div class="container mx-auto px-4 py-4 flex justify-between items-center">
       <a href="../../admin/index.html">
         <img src="../img/logo-brown-preto.png" alt="Maycon Brown" class="h-10" />
       </a>
       
       <!-- Botão para mobile -->
-      <button class="md:hidden focus:outline-none" onclick="toggleMenu()">
+      <button type="button" class="relative focus:outline-none" aria-label="Menu" aria-controls="mobile-menu" aria-expanded="false" onclick="toggleMenu()">
         <svg
           class="w-6 h-6"
           fill="none"
@@ -71,27 +73,27 @@
             d="M4 6h16M4 12h16M4 18h16"
           ></path>
         </svg>
+        <span id="badge-desktop" class="badge-notif hidden" aria-hidden="true">0</span>
       </button>
       
       <!-- Menu normal -->
-          <nav class="hidden md:flex space-x-4 items-center">
+          <nav hidden class="hidden md:flex space-x-4 items-center">
             <a href="../admin/index.html" class="hover:text-indigo-600">Início</a>
             <a href="../softwares-admin.html" class="hover:text-indigo-600">Softwares</a>
             <a href="../matrizes-admin.html" class="text-indigo-600 font-semibold">Matrizes</a>
             <span class="nav-contato-wrapper">
               <a href="../painel-mensagens.html" class="hover:text-indigo-600">Contato</a>
-              <span id="badge-desktop" class="badge-notif hidden">0</span>
             </span>
           </nav>
         </div>
   
         <!-- Menu mobile -->
-        <div id="mobile-menu" class="hidden md:hidden px-4 pb-4">
-          <nav class="flex flex-col space-y-2">
+        <div id="mobile-menu" class="hidden px-4 pb-4">
+          <nav aria-label="Navegação do administrador" class="flex flex-col">
             <a href="../admin/index.html" class="hover:text-indigo-600">Início</a>
             <a href="../softwares-admin.html" class="hover:text-indigo-600">Softwares</a>
-            <a href="../matrizes-admin.html" class="text-indigo-600 font-semibold">Matrizes</a>
-            <span class="nav-contato-wrapper" style="width:fit-content">
+            <a href="../matrizes-admin.html" aria-current="page" class="text-indigo-600 font-semibold">Matrizes</a>
+            <span class="nav-contato-wrapper">
               <a href="../painel-mensagens.html" class="hover:text-indigo-600">Contato</a>
               <span id="badge-mobile" class="badge-notif hidden">0</span>
             </span>

@@ -1,0 +1,5 @@
+/* Keep the existing unread count visible after the links are collapsed. */
+[data-mb-admin-menu] .badge-notif.hidden {display:none!important}
+[data-mb-admin-menu] #badge-desktop {top:-6px;right:-6px}
+[data-mb-admin-menu] #badge-mobile {top:50%;right:12px;transform:translateY(-50%);animation:none}
+[data-mb-admin-menu] button[aria-controls="mobile-menu"]:focus-visible {outline:2px solid var(--mb-green);outline-offset:3px}
