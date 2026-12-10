@@ -39,358 +39,103 @@
     <link rel="shortcut icon" href="img/icone.png" type="image/x-icon">
     <link rel="manifest" href="manifest.json" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-      tailwind.config = {
-        theme: {
-          extend: {
-            colors: {
-              ink:      '#0A0F14',
-              surface:  '#111820',
-              surface2: '#161F29',
-              line:     '#242E39',
-              mint:     '#2FE6A6',
-              mintdim:  '#1C8F6C',
-              amber:    '#E8A33D',
-              paper:    '#F4F6F5'
-            },
-            fontFamily: {
-              display: ['Sora', 'sans-serif'],
-              body: ['Inter', 'sans-serif'],
-              mono: ['JetBrains Mono', 'monospace']
-            }
-          }
-        }
-      }
-
-      function toggleMenu() {
-        const menu = document.getElementById('mobile-menu');
-        menu.classList.toggle('hidden');
-      }
-    </script>
-
-    <style>
-      html { scroll-behavior: smooth; }
-
-      body {
-        background-color: #0A0F14;
-        background-image:
-          radial-gradient(circle at 15% 0%, rgba(47,230,166,0.10), transparent 40%),
-          radial-gradient(circle at 85% 20%, rgba(232,163,61,0.08), transparent 35%),
-          linear-gradient(#0A0F14, #0A0F14);
-        font-family: 'Inter', sans-serif;
-      }
-
-      .grid-overlay {
-        background-image:
-          linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
-        background-size: 44px 44px;
-        mask-image: linear-gradient(to bottom, black, transparent 85%);
-      }
-
-      .glass-nav {
-        background: rgba(244,246,245,0.97);
-        backdrop-filter: blur(8px);
-      }
-
-      .service-card {
-        background: linear-gradient(180deg, #131B24 0%, #111820 100%);
-        border: 1px solid #242E39;
-        transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
-      }
-      .service-card:hover {
-        transform: translateY(-4px);
-        border-color: #2FE6A6;
-        box-shadow: 0 16px 40px -12px rgba(47,230,166,0.25);
-      }
-
-      .btn-primary {
-        background: #2FE6A6;
-        color: #0A0F14;
-        transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
-      }
-      .btn-primary:hover {
-        background: #56f0bb;
-        transform: translateY(-2px);
-        box-shadow: 0 10px 30px -10px rgba(47,230,166,0.55);
-      }
-
-      .btn-secondary {
-        border: 1px solid #3A4652;
-        color: #E7ECEF;
-        transition: border-color .2s ease, background .2s ease;
-      }
-      .btn-secondary:hover {
-        border-color: #2FE6A6;
-        background: rgba(47,230,166,0.06);
-      }
-
-      .terminal {
-        background: #0D1319;
-        border: 1px solid #242E39;
-        box-shadow: 0 30px 60px -20px rgba(0,0,0,0.6);
-      }
-      .terminal-line { opacity: 0; animation: reveal .5s ease forwards; }
-      .terminal-line:nth-child(1) { animation-delay: .2s; }
-      .terminal-line:nth-child(2) { animation-delay: .55s; }
-      .terminal-line:nth-child(3) { animation-delay: .9s; }
-      .terminal-line:nth-child(4) { animation-delay: 1.25s; }
-      @keyframes reveal {
-        from { opacity: 0; transform: translateX(-6px); }
-        to { opacity: 1; transform: translateX(0); }
-      }
-      .cursor-blink {
-        display: inline-block; width: 8px; height: 16px; background: #2FE6A6;
-        animation: blink 1s step-end infinite; vertical-align: -3px;
-      }
-      @keyframes blink { 50% { opacity: 0; } }
-
-      .step-num {
-        font-family: 'JetBrains Mono', monospace;
-        color: transparent;
-        -webkit-text-stroke: 1px #3A4652;
-      }
-
-      video { background: #0D1319; }
-
-      /* Rodapé de anúncio */
-      #anuncio-box {
-        background: #111820;
-        border: 1px solid #242E39;
-        border-radius: 14px;
-        overflow: hidden;
-      }
-      #anuncio-container { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: 9999; }
-      #anuncio-box { position: relative; width: 640px; max-width: 94vw; }
-      #anuncio-box img { width: 100%; display: block; }
-      #fechar-anuncio {
-        position: absolute; top: 8px; right: 8px; cursor: pointer; font-size: 14px;
-        background: rgba(10,15,20,0.85); color: #F4F6F5; width: 26px; height: 26px;
-        border-radius: 50%; display: flex; align-items: center; justify-content: center;
-        border: 1px solid #242E39;
-      }
-      .anuncio-btn {
-        position: absolute; top: 50%; transform: translateY(-50%);
-        background: rgba(10,15,20,0.75); color: #F4F6F5; border: 1px solid #242E39;
-        width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
-      }
-      #anuncio-prev { left: 8px; }
-      #anuncio-next { right: 8px; }
-      @media (max-width: 600px) { #anuncio-box { width: 92vw; } }
-    </style>
+    <link rel="stylesheet" href="img/home-v2.css" />
+    <script defer src="img/home-v2.js"></script>
   </head>
+  <body>
+    <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+    <header class="top"><div class="wrap top-inner">
+      <a class="brand" href="index.html"><img src="img/logo-brown-preto.png" width="152" height="40" alt="Maycon Brown"></a>
+      <details class="nav-menu" data-menu><summary aria-controls="site-nav"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></summary><nav id="site-nav" aria-label="Menu principal"><a href="index.html" aria-current="page">Início</a><a href="software/">Softwares</a><a href="matrizes.html">Matrizes</a><a href="formatacao.html">Formatação</a><a href="/curso/index.html">Curso</a><a href="contato/">Contato</a></nav></details>
+    </div></header>
 
-  <body class="text-paper antialiased">
-
-    <!-- Navbar -->
-    <header class="glass-nav sticky top-0 z-50 border-b border-black/5">
-      <div class="container mx-auto px-4 py-3 flex justify-between items-center">
-        <a href="index.html" class="flex items-center">
-          <img src="img/logo-brown-preto.png" alt="Maycon Brown" class="h-9" />
-        </a>
-        <button class="md:hidden focus:outline-none text-ink" onclick="toggleMenu()">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
-          </svg>
-        </button>
-        <nav class="hidden md:flex items-center space-x-8 font-body text-sm font-medium text-ink/70">
-          <a href="index.html" class="text-ink font-semibold">Início</a>
-          <a href="software/" class="hover:text-mintdim transition-colors">Softwares</a>
-          <a href="matrizes.html" class="hover:text-mintdim transition-colors">Matrizes</a>
-          <a href="formatacao.html" class="hover:text-mintdim transition-colors">Formatação</a>
-          <a href="/curso/index.html" class="hover:text-mintdim transition-colors">Curso</a>
-          <a href="contato/" class="ml-2 px-4 py-2 rounded-full bg-ink text-paper hover:bg-mintdim transition-colors">Contato</a>
-        </nav>
-      </div>
-
-      <div id="mobile-menu" class="hidden md:hidden px-4 pb-4 bg-paper">
-        <nav class="flex flex-col space-y-3 font-body text-ink">
-          <a href="index.html" class="font-semibold">Início</a>
-          <a href="software/">Softwares</a>
-          <a href="matrizes.html">Matrizes</a>
-          <a href="formatacao.html">Formatação</a>
-          <a href="/curso/index.html">Curso</a>
-          <a href="contato/">Contato</a>
-        </nav>
-      </div>
-    </header>
-
-    <!-- Hero -->
-    <section class="relative overflow-hidden">
-      <div class="absolute inset-0 grid-overlay pointer-events-none"></div>
-      <div class="container mx-auto px-4 py-20 md:py-28 relative grid md:grid-cols-2 gap-14 items-center">
-
-        <div>
-          <span class="inline-flex items-center gap-2 font-mono text-xs tracking-widest text-mint bg-mint/10 border border-mint/20 rounded-full px-3 py-1 mb-6">
-            SOLUÇÕES DIGITAIS · ENTREGA AUTOMÁTICA
-          </span>
-          <h1 class="font-display text-4xl md:text-5xl font-bold leading-tight text-paper mb-6">
-            Softwares, matrizes e suporte técnico direto na sua tela.
-          </h1>
-          <p class="text-lg text-paper/70 font-body mb-8 max-w-md">
-            Compre com segurança, receba na hora e conte com suporte especializado sempre que precisar. Tudo 100% online, sem complicação.
-          </p>
-          <div class="flex flex-wrap gap-4">
-            <a href="software/" class="btn-primary font-semibold px-6 py-3 rounded-full">Ver Softwares</a>
-            <a href="contato/" class="btn-secondary font-semibold px-6 py-3 rounded-full">Falar com Suporte</a>
-          </div>
-
-          <div class="flex flex-wrap gap-x-8 gap-y-3 mt-10 font-mono text-xs text-paper/50">
-            <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-mint"></span>Entrega automática</span>
-            <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-mint"></span>Suporte especializado</span>
-            <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-mint"></span>Pagamento seguro</span>
-          </div>
+    <main id="conteudo" tabindex="-1">
+      <section class="wrap hero" aria-labelledby="titulo">
+        <div class="hero-copy">
+          <p class="eyebrow"><span></span> Catálogo e suporte online</p>
+          <h1 id="titulo">Softwares, matrizes e <em>suporte sem complicação.</em></h1>
+          <p class="intro">Encontre softwares para trabalhar, matrizes para bordar ou ajuda para formatar seu computador à distância. Tudo num só lugar.</p>
+          <div class="actions"><a class="button primary" href="#servicos">Explorar soluções <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><a class="button outline" href="contato/">Falar com suporte</a></div>
         </div>
+        <aside class="hero-panel" aria-label="Atalhos do site">
+          <div class="panel-top"><span class="panel-kicker">ENCONTRE O QUE PRECISA</span><span class="panel-badge" aria-hidden="true">MB</span></div>
+          <a href="software/"><span>01</span><strong>Softwares</strong><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+          <a href="matrizes.html"><span>02</span><strong>Matrizes de bordado</strong><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+          <a href="formatacao.html"><span>03</span><strong>Formatação remota</strong><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+        </aside>
+      </section>
 
-        <div class="terminal rounded-xl p-6 font-mono text-sm">
-          <div class="flex gap-1.5 mb-5">
-            <span class="w-3 h-3 rounded-full bg-[#FF5F57]"></span>
-            <span class="w-3 h-3 rounded-full bg-[#FEBC2E]"></span>
-            <span class="w-3 h-3 rounded-full bg-[#28C840]"></span>
-          </div>
-          <p class="terminal-line text-paper/40">$ status --catalogo</p>
-          <p class="terminal-line text-paper/80 mt-2">softwares_licenciados <span class="text-mint">.......</span> disponível</p>
-          <p class="terminal-line text-paper/80 mt-2">matrizes_bordado <span class="text-amber">.......</span> PES · JEF · DST</p>
-          <p class="terminal-line text-paper/80 mt-2">formatacao_remota <span class="text-mint">.......</span> agenda aberta</p>
-          <p class="terminal-line text-paper/40 mt-4">$ <span class="cursor-blink"></span></p>
+      <section class="wrap section services" id="servicos" aria-labelledby="servicos-titulo">
+        <div class="section-head"><p class="eyebrow">Produtos e serviços</p><h2 id="servicos-titulo">O que você procura?</h2></div>
+        <div class="service-grid"><a class="service-card soft" href="software/"><span class="service-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7 3 12l5 5m8-10 5 5-5 5m-3-13-2 16"/></svg></span><h3>Softwares</h3><p>Encontre ferramentas para design, projetos, edição e produtividade.</p><span class="service-link">Ver catálogo <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></a><a class="service-card emb" href="matrizes.html"><span class="service-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M6 6l12 12M18 6 6 18M12 3c1 6 3 8 9 9-6 1-8 3-9 9-1-6-3-8-9-9 6-1 8-3 9-9Z"/></svg></span><h3>Matrizes de bordado</h3><p>Explore as artes por tema e confira os formatos de cada matriz.</p><span class="service-link">Explorar matrizes <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></a><a class="service-card support" href="formatacao.html"><span class="service-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v12H3zM8 21h8m-4-4v4m-3-9 2 2 4-4"/></svg></span><h3>Formatação remota</h3><p>Entenda como funciona o atendimento à distância para formatar seu computador.</p><span class="service-link">Conhecer o serviço <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></a></div>
+      </section>
+
+      <section class="process section" aria-labelledby="passos">
+        <div class="wrap">
+          <div class="section-head"><p class="eyebrow">Como funciona</p><h2 id="passos">Do catálogo ao atendimento.</h2></div>
+          <ol class="steps"><li><span>01</span><h3>Escolha no catálogo</h3><p>Abra a área que você precisa e confira os detalhes de cada opção.</p></li><li><span>02</span><h3>Confira antes de comprar</h3><p>Veja as informações da oferta na página do produto ou do serviço.</p></li><li><span>03</span><h3>Conte com o suporte</h3><p>Ficou com alguma dúvida? Você pode <a href="contato/">entrar em contato</a>.</p></li></ol>
         </div>
+      </section>
 
-      </div>
-    </section>
+      <section class="wrap section quotes" aria-labelledby="depoimentos">
+        <div class="section-head"><p class="eyebrow">Clientes Maycon Brown</p><h2 id="depoimentos">Quem já comprou conta como foi.</h2><p class="section-copy">Toque numa capa para assistir.</p></div>
+        <div class="quote-grid"><figure class="quote-card">
+     <div class="player" data-player>
+       <video data-video controls preload="none" playsinline poster="video/capas/cliente-2.webp" aria-label="Depoimento 1"><source src="video/cliente-softwares-2.mp4" type="video/mp4">Seu navegador não suporta vídeo.</video>
+       <div class="video-cover" data-cover hidden><img alt="" src="video/capas/cliente-2.webp" loading="lazy" decoding="async" width="384" height="480"><button class="video-play" type="button" data-play aria-label="Reproduzir depoimento 1"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button></div>
+     </div><figcaption><span>Depoimento 01</span><small>Experiência de clientes</small></figcaption>
+   </figure><figure class="quote-card">
+     <div class="player" data-player>
+       <video data-video controls preload="none" playsinline poster="video/capas/cliente-3.webp" aria-label="Depoimento 2"><source src="video/cliente-softwares-3.mp4" type="video/mp4">Seu navegador não suporta vídeo.</video>
+       <div class="video-cover" data-cover hidden><img alt="" src="video/capas/cliente-3.webp" loading="lazy" decoding="async" width="384" height="480"><button class="video-play" type="button" data-play aria-label="Reproduzir depoimento 2"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button></div>
+     </div><figcaption><span>Depoimento 02</span><small>Experiência de clientes</small></figcaption>
+   </figure><figure class="quote-card">
+     <div class="player" data-player>
+       <video data-video controls preload="none" playsinline poster="video/capas/cliente-5.webp" aria-label="Depoimento 3"><source src="video/cliente-softwares-5.mp4" type="video/mp4">Seu navegador não suporta vídeo.</video>
+       <div class="video-cover" data-cover hidden><img alt="" src="video/capas/cliente-5.webp" loading="lazy" decoding="async" width="384" height="480"><button class="video-play" type="button" data-play aria-label="Reproduzir depoimento 3"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button></div>
+     </div><figcaption><span>Depoimento 03</span><small>Experiência de clientes</small></figcaption>
+   </figure><figure class="quote-card">
+     <div class="player" data-player>
+       <video data-video controls preload="none" playsinline poster="video/capas/cliente-7.webp" aria-label="Depoimento 4"><source src="video/cliente-softwares-7.mp4" type="video/mp4">Seu navegador não suporta vídeo.</video>
+       <div class="video-cover" data-cover hidden><img alt="" src="video/capas/cliente-7.webp" loading="lazy" decoding="async" width="384" height="480"><button class="video-play" type="button" data-play aria-label="Reproduzir depoimento 4"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button></div>
+     </div><figcaption><span>Depoimento 04</span><small>Experiência de clientes</small></figcaption>
+   </figure><figure class="quote-card">
+     <div class="player" data-player>
+       <video data-video controls preload="none" playsinline poster="video/capas/cliente-4.webp" aria-label="Depoimento 5"><source src="video/cliente-softwares-4.mp4" type="video/mp4">Seu navegador não suporta vídeo.</video>
+       <div class="video-cover" data-cover hidden><img alt="" src="video/capas/cliente-4.webp" loading="lazy" decoding="async" width="384" height="480"><button class="video-play" type="button" data-play aria-label="Reproduzir depoimento 5"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button></div>
+     </div><figcaption><span>Depoimento 05</span><small>Experiência de clientes</small></figcaption>
+   </figure><figure class="quote-card">
+     <div class="player" data-player>
+       <video data-video controls preload="none" playsinline poster="video/capas/cliente-6.webp" aria-label="Depoimento 6"><source src="video/cliente-softwares-6.mp4" type="video/mp4">Seu navegador não suporta vídeo.</video>
+       <div class="video-cover" data-cover hidden><img alt="" src="video/capas/cliente-6.webp" loading="lazy" decoding="async" width="384" height="480"><button class="video-play" type="button" data-play aria-label="Reproduzir depoimento 6"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button></div>
+     </div><figcaption><span>Depoimento 06</span><small>Experiência de clientes</small></figcaption>
+   </figure><figure class="quote-card">
+     <div class="player" data-player>
+       <video data-video controls preload="none" playsinline poster="video/capas/cliente-1.webp" aria-label="Depoimento 7"><source src="video/cliente-softwares-1.mp4" type="video/mp4">Seu navegador não suporta vídeo.</video>
+       <div class="video-cover" data-cover hidden><img alt="" src="video/capas/cliente-1.webp" loading="lazy" decoding="async" width="384" height="480"><button class="video-play" type="button" data-play aria-label="Reproduzir depoimento 7"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button></div>
+     </div><figcaption><span>Depoimento 07</span><small>Experiência de clientes</small></figcaption>
+   </figure><figure class="quote-card">
+     <div class="player" data-player>
+       <video data-video controls preload="none" playsinline poster="video/capas/cliente-8.webp" aria-label="Depoimento 8"><source src="video/cliente-softwares-8.mp4" type="video/mp4">Seu navegador não suporta vídeo.</video>
+       <div class="video-cover" data-cover hidden><img alt="" src="video/capas/cliente-8.webp" loading="lazy" decoding="async" width="384" height="480"><button class="video-play" type="button" data-play aria-label="Reproduzir depoimento 8"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button></div>
+     </div><figcaption><span>Depoimento 08</span><small>Experiência de clientes</small></figcaption>
+   </figure></div>
+      </section>
+      <section class="wrap end" aria-labelledby="ajuda"><div class="help-card"><div><p class="eyebrow">Fale com a gente</p><h2 id="ajuda">Precisa de ajuda pra escolher?</h2><p>Conte o que você quer fazer e tire suas dúvidas antes de comprar.</p></div><a class="button primary" href="contato/">Entre em contato <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div></section>
+    </main>
 
-    <!-- Serviços -->
-    <section id="servicos" class="py-16 md:py-24">
-      <div class="container mx-auto px-4">
-        <div class="max-w-xl mb-12">
-          <span class="font-mono text-xs tracking-widest text-mint">O QUE VOCÊ ENCONTRA AQUI</span>
-          <h2 class="font-display text-3xl font-bold text-paper mt-3">Três formas de resolver o que você precisa hoje.</h2>
-        </div>
-
-        <div class="grid md:grid-cols-3 gap-6">
-          <a href="software/" class="service-card rounded-2xl p-7 block">
-            <div class="w-11 h-11 rounded-lg bg-mint/10 border border-mint/20 flex items-center justify-center mb-5">
-              <svg class="w-5 h-5 text-mint" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-            </div>
-            <h3 class="font-display text-lg font-semibold text-paper mb-2">Softwares com Licença Vitalícia</h3>
-            <p class="text-paper/60 text-sm leading-relaxed">Programas e licenciados. Após a confirmação do pagamento, o download chega automaticamente, com suporte incluso.</p>
-            <span class="inline-flex items-center gap-1 text-mint text-sm font-medium mt-5">Ver catálogo <span class="translate-x-0 group-hover:translate-x-1">→</span></span>
-          </a>
-
-          <a href="matrizes.html" class="service-card rounded-2xl p-7 block">
-            <div class="w-11 h-11 rounded-lg bg-amber/10 border border-amber/20 flex items-center justify-center mb-5">
-              <svg class="w-5 h-5 text-amber" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h10M4 18h6"/></svg>
-            </div>
-            <h3 class="font-display text-lg font-semibold text-paper mb-2">Matrizes Profissionais de Bordado</h3>
-            <p class="text-paper/60 text-sm leading-relaxed">Matrizes prontas para uso nos formatos PES, JEF, DST e outros, compatíveis com máquinas domésticas e industriais.</p>
-            <span class="inline-flex items-center gap-1 text-amber text-sm font-medium mt-5">Ver matrizes →</span>
-          </a>
-
-          <a href="formatacao.html" class="service-card rounded-2xl p-7 block">
-            <div class="w-11 h-11 rounded-lg bg-mint/10 border border-mint/20 flex items-center justify-center mb-5">
-              <svg class="w-5 h-5 text-mint" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M5 21V8a2 2 0 012-2h10a2 2 0 012 2v13M5 21h14M9 12h6"/></svg>
-            </div>
-            <h3 class="font-display text-lg font-semibold text-paper mb-2">Formatação 100% Remota</h3>
-            <p class="text-paper/60 text-sm leading-relaxed">Agende um horário e nossa equipe cuida do seu computador remotamente, sem sair de casa nem levar o PC a uma assistência.</p>
-            <span class="inline-flex items-center gap-1 text-mint text-sm font-medium mt-5">Agendar agora →</span>
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- Como funciona -->
-    <section class="py-16 md:py-20 bg-surface/40 border-y border-line">
-      <div class="container mx-auto px-4">
-        <div class="max-w-xl mb-14">
-          <span class="font-mono text-xs tracking-widest text-mint">COMO FUNCIONA</span>
-          <h2 class="font-display text-3xl font-bold text-paper mt-3">Do clique à entrega, em três passos.</h2>
-        </div>
-        <div class="grid md:grid-cols-3 gap-10">
-          <div>
-            <span class="step-num font-display text-5xl font-extrabold">01</span>
-            <h3 class="font-display text-lg font-semibold text-paper mt-3 mb-2">Escolha</h3>
-            <p class="text-paper/60 text-sm leading-relaxed">Navegue pelo catálogo e escolha o software, a matriz ou o serviço de formatação que você precisa.</p>
-          </div>
-          <div>
-            <span class="step-num font-display text-5xl font-extrabold">02</span>
-            <h3 class="font-display text-lg font-semibold text-paper mt-3 mb-2">Pague com segurança</h3>
-            <p class="text-paper/60 text-sm leading-relaxed">Finalize a compra pelos meios de pagamento disponíveis, com confirmação automática.</p>
-          </div>
-          <div>
-            <span class="step-num font-display text-5xl font-extrabold">03</span>
-            <h3 class="font-display text-lg font-semibold text-paper mt-3 mb-2">Receba na hora</h3>
-            <p class="text-paper/60 text-sm leading-relaxed">O download chega automaticamente por e-mail, ou agendamos seu atendimento remoto.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Feedback de Clientes -->
-    <section class="py-16 md:py-24">
-      <div class="container mx-auto px-4">
-        <div class="max-w-xl mb-12">
-          <span class="font-mono text-xs tracking-widest text-mint">DEPOIMENTOS</span>
-          <h2 class="font-display text-3xl font-bold text-paper mt-3">O que dizem nossos clientes.</h2>
-        </div>
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <video controls preload="none" playsinline class="w-full rounded-xl border border-line"><source src="video/cliente-softwares-2.mp4" type="video/mp4">Seu navegador não suporta vídeo.</video>
-          <video controls preload="none" playsinline class="w-full rounded-xl border border-line"><source src="video/cliente-softwares-3.mp4" type="video/mp4">Seu navegador não suporta vídeo.</video>
-          <video controls preload="none" playsinline class="w-full rounded-xl border border-line"><source src="video/cliente-softwares-5.mp4" type="video/mp4">Seu navegador não suporta vídeo.</video>
-          <video controls preload="none" playsinline class="w-full rounded-xl border border-line"><source src="video/cliente-softwares-7.mp4" type="video/mp4">Seu navegador não suporta vídeo.</video>
-          <video controls preload="none" playsinline class="w-full rounded-xl border border-line"><source src="video/cliente-softwares-4.mp4" type="video/mp4">Seu navegador não suporta vídeo.</video>
-          <video controls preload="none" playsinline class="w-full rounded-xl border border-line"><source src="video/cliente-softwares-6.mp4" type="video/mp4">Seu navegador não suporta vídeo.</video>
-          <video controls preload="none" playsinline class="w-full rounded-xl border border-line"><source src="video/cliente-softwares-1.mp4" type="video/mp4">Seu navegador não suporta vídeo.</video>
-          <video controls preload="none" playsinline class="w-full rounded-xl border border-line"><source src="video/cliente-softwares-8.mp4" type="video/mp4">Seu navegador não suporta vídeo.</video>
-        </div>
-      </div>
-    </section>
-
-    <!-- CTA final -->
-    <section class="py-16 md:py-20">
-      <div class="container mx-auto px-4">
-        <div class="rounded-3xl border border-line bg-gradient-to-br from-surface2 to-surface p-10 md:p-14 text-center relative overflow-hidden">
-          <div class="absolute inset-0 grid-overlay pointer-events-none"></div>
-          <h2 class="font-display text-3xl md:text-4xl font-bold text-paper mb-4 relative">Pronto para resolver isso agora?</h2>
-          <p class="text-paper/60 mb-8 max-w-lg mx-auto relative">Escolha uma das opções abaixo e comece agora mesmo, com entrega automática e suporte quando precisar.</p>
-          <div class="flex flex-wrap justify-center gap-4 relative">
-            <a href="software/" class="btn-primary font-semibold px-6 py-3 rounded-full">Softwares</a>
-            <a href="matrizes.html" class="btn-secondary font-semibold px-6 py-3 rounded-full">Matrizes</a>
-            <a href="formatacao.html" class="btn-secondary font-semibold px-6 py-3 rounded-full">Formatação</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Rodapé -->
-    <footer class="border-t border-line py-10">
-      <div class="container mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-6">
-        <img src="img/logo-brown-preto.png" alt="Maycon Brown" class="h-8 opacity-90 bg-paper rounded px-2 py-1" />
-        <nav class="flex flex-wrap gap-x-6 gap-y-2 text-sm text-paper/60 font-body">
-          <a href="index.html" class="hover:text-mint">Início</a>
-          <a href="software/" class="hover:text-mint">Softwares</a>
-          <a href="matrizes.html" class="hover:text-mint">Matrizes</a>
-          <a href="formatacao.html" class="hover:text-mint">Formatação</a>
-          <a href="/curso/index.html" class="hover:text-mint">Curso</a>
-          <a href="contato/" class="hover:text-mint">Contato</a>
-        </nav>
-        <p class="text-xs text-paper/40">&copy; 2026 Maycon Brown. Todos os direitos reservados.</p>
-      </div>
-    </footer>
-
-    <!-- ========================= -->
-    <!-- Anúncio inferior -->
-    <!-- ========================= -->
+    <footer class="foot"><div class="wrap footer-inner">
+      <a class="brand" href="index.html"><img src="img/logo-brown-preto.png" width="152" height="40" alt="Maycon Brown"></a>
+      <nav aria-label="Links do rodapé"><a href="index.html" aria-current="page">Início</a><a href="software/">Softwares</a><a href="matrizes.html">Matrizes</a><a href="formatacao.html">Formatação</a><a href="/curso/index.html">Curso</a><a href="contato/">Contato</a></nav>
+      <p>© 2026 Maycon Brown. Todos os direitos reservados.</p>
+    </div></footer>
     <div id="anuncio-container">
       <div id="anuncio-box">
-        <span id="fechar-anuncio">✖</span>
-        <button id="anuncio-prev" class="anuncio-btn">❮</button>
-        <button id="anuncio-next" class="anuncio-btn">❯</button>
-        <a id="anuncio-link" href="#" target="_blank">
-          <img id="anuncio-img" src="" alt="Anúncio">
+        <button type="button" id="fechar-anuncio" aria-label="Fechar aviso">×</button>
+        <button type="button" id="anuncio-prev" class="anuncio-btn" aria-label="Aviso anterior">❮</button>
+        <button type="button" id="anuncio-next" class="anuncio-btn" aria-label="Próximo aviso">❯</button>
+        <a id="anuncio-link" href="#" target="_blank" rel="noopener noreferrer">
+          <img id="anuncio-img" src="" alt="Veja também">
         </a>
       </div>
     </div>
