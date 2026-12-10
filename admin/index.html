@@ -105,18 +105,20 @@
   </section>
 
   <input
-  type="text"
+  type="search"
   id="searchInput"
-  placeholder="Buscar Botão..."
+  aria-label="Buscar botão do administrador"
+  placeholder="Buscar botão..."
   class="mt-2 md:mt-0 w-full md:w-1/3 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 block mx-auto"
 />
+  <p id="admin-search-status" class="text-center text-gray-600 py-3" role="status" hidden></p>
 
-  <div class="container mx-auto px-4">
-      <h3 class="text-4xl font-bold mb-4">FERRAMENTAS</h2>
+  <div data-admin-search-heading class="container mx-auto px-4">
+      <h3 class="text-4xl font-bold mb-4">FERRAMENTAS</h3>
     </div>
 
   <!-- Botões de cópia -->
-  <section class="container mx-auto px-4 py-12 text-center">
+  <section data-admin-search-group class="container mx-auto px-4 py-12 text-center">
     <div class="grid grid-cols-4 gap-1 mt-1">
       
       <button onclick="copiarTexto('https://mayconbrown.com.br/7z')" class="bg-blue-600 hover:bg-green-700 text-white font-semibold py-3 px-3 rounded-lg shadow">
@@ -179,7 +181,7 @@
       <button onclick="copiarTexto('https://www.mediafire.com/file_premium/f58guvfzimy9yqa/Ativador_REVO_PRO.zip/file')" class="bg-blue-600 hover:bg-green-700 text-white font-semibold py-3 px-3 rounded-lg shadow">
         Licença Revo Uninstaller Pro
       </button>
-      <a href="https://mayconbrown.com.br/ferramentas-e-utilitarios/pdv/" 
+      <a data-admin-search-alias="pdv" href="https://mayconbrown.com.br/ferramentas-e-utilitarios/pdv/" 
         target="_blank" 
           rel="noopener noreferrer"
           class="bg-blue-600 hover:bg-green-700 text-white font-semibold py-3 px-3 rounded-lg shadow inline-block text-center">
@@ -235,12 +237,12 @@
     </div>
   </section>
 
-  <div class="container mx-auto px-4">
-      <h3 class="text-4xl font-bold mb-4">FERRAMENTAS BROWN</h2>
+  <div data-admin-search-heading class="container mx-auto px-4">
+      <h3 class="text-4xl font-bold mb-4">FERRAMENTAS BROWN</h3>
     </div>
 
   <!-- Botões de cópia -->
-  <section class="container mx-auto px-4 py-12 text-center">
+  <section data-admin-search-group class="container mx-auto px-4 py-12 text-center">
     <div class="grid grid-cols-4 gap-1 mt-1">
       <a href="/ferramentas-e-utilitarios/controle-clientes/index.html"
         target="_blank" 
@@ -354,12 +356,12 @@
     </div>
   </section>
 
-    <div class="container mx-auto px-4">
-      <h3 class="text-4xl font-bold mb-4">PAGINAS DE VENDAS</h2>
+    <div data-admin-search-heading class="container mx-auto px-4">
+      <h3 class="text-4xl font-bold mb-4">PAGINAS DE VENDAS</h3>
     </div>
 
   <!-- Botões de cópia -->
-  <section class="container mx-auto px-4 py-12 text-center">
+  <section data-admin-search-group class="container mx-auto px-4 py-12 text-center">
     <div class="grid grid-cols-4 gap-1 mt-1">
       
       <button onclick="copiarTexto('https://mayconbrown.com.br/ferramentas-e-utilitarios/pdv/pdv-pro-pagina-de-vendas.html')" class="bg-blue-600 hover:bg-green-700 text-white font-semibold py-3 px-3 rounded-lg shadow">
@@ -378,11 +380,11 @@
   </section>
   
 
-  <div class="container mx-auto px-4">
-      <h3 class="text-4xl font-bold mb-4">SOFTWARES</h2>
+  <div data-admin-search-heading class="container mx-auto px-4">
+      <h3 class="text-4xl font-bold mb-4">SOFTWARES</h3>
     </div>
 
-  <section class="container mx-auto px-4 py-12 text-center">
+  <section data-admin-search-group class="container mx-auto px-4 py-12 text-center">
     <div class="grid grid-cols-4 gap-1 mt-1">
       <button onclick="copiarTexto('https://www.mediafire.com/file_premium/bhd3wokd9coz5ij/CorelLASER_2013.02.exe/file')" class="bg-blue-600 hover:bg-green-700 text-white font-semibold py-3 px-3 rounded-lg shadow">
         CorelLASER 2013
@@ -628,11 +630,11 @@
       </div>
   </section>
 
-    <div class="container mx-auto px-4">
-      <h3 class="text-4xl font-bold mb-4">MATRIZ DE BORDADO</h2>
+    <div data-admin-search-heading class="container mx-auto px-4">
+      <h3 class="text-4xl font-bold mb-4">MATRIZ DE BORDADO</h3>
     </div>
 
-  <section class="container mx-auto px-4 py-12 text-center">
+  <section data-admin-search-group class="container mx-auto px-4 py-12 text-center">
     <div class="grid grid-cols-4 gap-1 mt-1">
       <button onclick="copiarTexto('https://drive.google.com/open?id=1qRIIasEUzbBZxx2mN5dNxY6U7C09bp4P&usp=drive_fs')" class="bg-blue-600 hover:bg-green-700 text-white font-semibold py-3 px-3 rounded-lg shadow">
         0001 lacoste
@@ -866,44 +868,51 @@ primeiraRenderizacao = false;
   });
 </script>
 
+  <style>
+    #admin-search-status[hidden], [data-admin-search-heading][hidden],
+    [data-admin-search-group][hidden], [data-admin-search-group] [hidden] { display: none !important; }
+  </style>
   <script>
-  // Cria e adiciona a animação no <head> via JS
-  const style = document.createElement('style');
-  style.textContent = `
-    @keyframes piscarVermelhoAmarelo {
-      0%, 100% { box-shadow: 0 0 0 3px #dc2626; } /* red-600 */
-      50% { box-shadow: 0 0 0 3px #eab308; } /* yellow-500 */
-    }
-    .ring-piscando {
-      animation: piscarVermelhoAmarelo 1s infinite;
-      border-radius: 0.375rem;
-    }
-  `;
-  document.head.appendChild(style);
+    (() => {
+      const input = document.getElementById('searchInput');
+      const status = document.getElementById('admin-search-status');
+      const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/\s+/g, ' ');
+      const groups = [...document.querySelectorAll('[data-admin-search-group]')].map(section => ({
+        section,
+        heading: section.previousElementSibling,
+        items: [...section.querySelectorAll('.grid > a, .grid > button')].map(element => ({
+          element,
+          label: normalize(element.textContent),
+          alias: normalize(element.dataset.adminSearchAlias || '')
+        }))
+      }));
+      const items = groups.flatMap(group => group.items);
 
-  // Evento de pesquisa
-  document.getElementById('searchInput').addEventListener('keydown', function (event) {
-    if (event.key === 'Enter') {
-      const searchTerm = this.value.toLowerCase().trim();
-      const buttons = document.querySelectorAll('button, a');
-
-      for (const el of buttons) {
-        if (el.textContent.toLowerCase().includes(searchTerm)) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-
-          el.classList.add('ring-piscando'); // Aplica a animação
-
-          // Remove a animação depois de 5 segundos
-          setTimeout(() => {
-            el.classList.remove('ring-piscando');
-          }, 5000);
-
-          break;
+      function filter() {
+        const query = normalize(input.value);
+        const words = query ? query.split(' ') : [];
+        const exact = query && items.find(item => item.alias === query);
+        let total = 0;
+        for (const group of groups) {
+          let visible = 0;
+          for (const item of group.items) {
+            const match = exact ? item === exact : words.every(word => item.label.includes(word));
+            item.element.hidden = !match;
+            if (match) visible++;
+          }
+          group.section.hidden = group.heading.hidden = visible === 0;
+          total += visible;
         }
+        status.textContent = !total ? 'Nenhum botão encontrado.' : total === 1 ? '1 botão encontrado.' : total + ' botões encontrados.';
+        status.hidden = !query;
       }
-    }
-  });
-</script>
+
+      input.addEventListener('input', filter);
+      input.addEventListener('search', filter);
+      window.addEventListener('pageshow', filter);
+      filter();
+    })();
+  </script>
 
 
 
