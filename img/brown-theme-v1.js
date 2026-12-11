@@ -38,3 +38,15 @@
     if (event.key === 'Escape') closeMenus(event.target, true);
   });
 })();
+
+/* Shared product spotlight, only on public storefront pages. */
+(() => {
+  const path = location.pathname.toLowerCase();
+  if (/(^|\/)(admin|login|painel)([/.\-]|$)|[-_]admin([/.\-]|$)/.test(path)) return;
+  if (window.top !== window || document.querySelector('script[data-mb-product-spotlight]')) return;
+  const spotlight = document.createElement('script');
+  spotlight.type = 'module';
+  spotlight.src = '/img/product-spotlight.js';
+  spotlight.dataset.mbProductSpotlight = '';
+  document.head.append(spotlight);
+})();

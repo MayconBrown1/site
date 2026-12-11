@@ -165,3 +165,7 @@ export function siteFooter() {
       </div>
     </footer>`;
 }
+
+export function listPublicCatalogs() {
+  return Object.values(catalogs).map(({basePath, categories}) => ({basePath, categories}));
+}

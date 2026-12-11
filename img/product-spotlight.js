@@ -1,0 +1,239 @@
+import { collection, documentId, getDocs, getFirestore, limit, orderBy, query, startAfter } from 'https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore.js';
+import { formatPrice, getCatalogFirebaseApps, listPublicCatalogs } from '/software/assets/firebase.js';
+
+const PERIOD = 10000;
+const PAUSE = 120000;
+const PAUSE_KEY = 'mb-spotlight-pause-v1';
+const STATE_KEY = 'mb-spotlight-rotation-v1';
+const BATCH = 8;
+const catalogs = listPublicCatalogs();
+const groups = [{ static: true }].concat(catalogs.flatMap(({basePath, categories}, i) =>
+  Object.keys(categories).map(category => ({basePath, i, category}))));
+const defaultState = () => ({group: 0, cursor: '', queue: [], current: null, next: 0});
+const load = (storage, key) => {
+  try { return JSON.parse(window[storage].getItem(key)); } catch { return null; }
+};
+const save = (storage, key, value) => {
+  try { window[storage].setItem(key, JSON.stringify(value)); } catch { /* storage unavailable */ }
+};
+const saved = load('sessionStorage', STATE_KEY);
+let state = saved && Number.isInteger(saved.group) && groups[saved.group] && Array.isArray(saved.queue)
+  ? saved : defaultState();
+let pausedUntil = +load('localStorage', PAUSE_KEY) || 0;
+let clock, loading = false, apps;
+const sync = () => save('sessionStorage', STATE_KEY, state);
+const originURL = (raw, base = location.origin) => {
+  if (typeof raw !== 'string' || !raw.trim()) return '';
+  try {
+    const url = new URL(raw, base);
+    return url.origin === location.origin && /^https?:$/.test(url.protocol) ? url.href : '';
+  } catch { return ''; }
+};
+function imageURL(raw) {
+  if (typeof raw !== 'string' || !raw.trim()) return '';
+  try {
+    const url = new URL(raw, location.origin);
+    return url.protocol === 'https:' || url.origin === location.origin ? url.href : '';
+  } catch { return ''; }
+}
+const fallbackImage = '/img/icone.png';
+const priceText = value => {
+  const raw = String(value ?? '').trim();
+  if (!/^(?:R\$\s*)?\d[\d.,]*$/i.test(raw)) return '';
+  const digits = raw.replace(/^R\$\s*/i, '');
+  const n = Number(digits.includes(',') ? digits.replaceAll('.', '').replace(',', '.') : digits);
+  if (!Number.isFinite(n) || n < 0) return '';
+  return new Intl.NumberFormat('pt-BR', {style: 'currency', currency: 'BRL'}).format(n);
+};
+const card = document.createElement('aside');
+card.id = 'mb-product-spotlight';
+card.hidden = true;
+card.setAttribute('aria-label','Produto em destaque');
+const shadow = card.attachShadow({mode:'open'});
+const style = document.createElement('style');
+style.textContent = `
+:host{position:fixed;display:block;z-index:28;left:max(12px,env(safe-area-inset-left));bottom:calc(var(--mb-spotlight-offset,12px) + env(safe-area-inset-bottom));width:min(298px,calc(100% - 24px));box-sizing:border-box;color:#152920;font:500 13px/1.3 system-ui,sans-serif;color-scheme:light}
+:host([hidden]){display:none}
+.box{display:flex;align-items:center;min-width:0;border:1px solid #b9cfc1;border-radius:14px;background:#fcfdf9;box-shadow:0 4px 18px #162b1e26}
+a{flex:1;min-width:0;display:flex;align-items:center;gap:9px;padding:8px;border-radius:13px;color:inherit;text-decoration:none}
+a:hover strong{text-decoration:underline}
+a:focus-visible,button:focus-visible{outline:2px solid #167144;outline-offset:1px}
+img{flex:0 0 42px;width:42px;height:42px;object-fit:contain;border-radius:8px;background:#eef3ed}
+.copy{min-width:0;display:grid;gap:1px}
+.label{font-size:11px;color:#3f614d} strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:750}
+.price{font-weight:700;color:#12663e}
+button{align-self:stretch;flex:0 0 44px;min-height:44px;padding:0;border:0;border-radius:0 13px 13px 0;background:transparent;color:#3f614d;font:400 23px/1 system-ui;cursor:pointer}
+button:hover{background:#ebf3ed}
+@media(max-height:340px){:host{display:none}}
+`;
+const box = document.createElement('div');
+box.className = 'box';
+const link = document.createElement('a');
+const picture = document.createElement('img');
+picture.alt = '';
+picture.decoding = 'async';
+picture.referrerPolicy = 'no-referrer';
+picture.addEventListener('error', () => {
+  if (picture.getAttribute('src') === fallbackImage) picture.hidden = true;
+  else picture.src = fallbackImage;
+});
+const copy = document.createElement('span');
+copy.className = 'copy';
+const label = document.createElement('span');
+label.textContent = 'Produto em destaque';
+label.className = 'label';
+const name = document.createElement('strong');
+const price = document.createElement('span');
+price.className = 'price';
+copy.append(label, name, price);
+link.append(picture, copy);
+const close = document.createElement('button');
+close.type = 'button';
+close.setAttribute('aria-label', 'Ocultar destaques por dois minutos');
+close.title = 'Ocultar por dois minutos';
+close.textContent = '×';
+box.append(link, close);
+shadow.append(style, box);
+
+async function getService() {
+  const response = await fetch('/formatacao.html', {signal: AbortSignal.timeout(5000)});
+  if (!response.ok) return [];
+  const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+  const amount = page.querySelector('.price-card .text-4xl')?.textContent;
+  const value = priceText(amount);
+  if (!value) return [];
+  return [{ name: 'Formatação remota', price: value, href: '/formatacao.html',
+    image: page.querySelector('[property="og:image"]')?.content }];
+}
+
+function advanceGroup() {
+  state.group = (state.group + 1) % groups.length;
+  state.cursor = '';
+}
+async function fill() {
+  const group = groups[state.group];
+  if (group.static) {
+    advanceGroup();
+    state.queue = await getService().catch(() => []);
+    return;
+  }
+  try {
+    apps ??= getCatalogFirebaseApps();
+    const catalog = collection(getFirestore(apps[group.i]), group.category);
+    const clauses = [orderBy(documentId()), limit(BATCH)];
+    if (state.cursor) clauses.splice(1, 0, startAfter(state.cursor));
+    let timeout;
+    const snap = await Promise.race([
+      getDocs(query(catalog, ...clauses)),
+      new Promise((_, reject) => { timeout = setTimeout(reject, 7000); })
+    ]).finally(() => clearTimeout(timeout));
+    if (snap.size < BATCH) advanceGroup();
+    else state.cursor = snap.docs.at(-1).id;
+    state.queue = snap.docs.flatMap(doc => {
+      const p = doc.data();
+      const name = typeof p.nome === 'string' ? p.nome.trim() : '';
+      if (!name || p.ativo === false || p.publicado === false || p.visivel === false) return [];
+      const params = new URLSearchParams({categoria: group.category, id: doc.id});
+      return [{name, price: priceText(p.valor) || formatPrice(null),
+        image: imageURL(p.imagem), href: `${group.basePath}/produto/?${params}`}];
+    });
+  } catch { advanceGroup(); }
+}
+
+function place() {
+  let offset = 12;
+  const rect = card.getBoundingClientRect();
+  for (const item of document.querySelectorAll('a[href],button,[role="button"],[role="banner"]')) {
+    if (item === card || card.contains(item)) continue;
+    const r = item.getBoundingClientRect();
+    if (!r.width || !r.height || r.top < innerHeight - 145 || r.bottom > innerHeight + 3 ||
+        r.right <= rect.left || r.left >= rect.right || r.top >= innerHeight) continue;
+    let ancestor = item;
+    while (ancestor && ancestor !== document.body) {
+      if (getComputedStyle(ancestor).position === 'fixed') {
+        offset = Math.max(offset, Math.ceil(innerHeight - r.top + 8));
+        break;
+      }
+      ancestor = ancestor.parentElement;
+    }
+  }
+  card.style.setProperty('--mb-spotlight-offset', `${offset}px`);
+}
+function render(product) {
+  const href = originURL(product.href);
+  if (!href || typeof product.name !== 'string') return;
+  const here = new URL(location.href);
+  const there = new URL(href);
+  if (here.pathname === there.pathname && here.search === there.search) {
+    card.hidden = true;
+    return;
+  }
+  link.href = href;
+  name.textContent = product.name;
+  name.title = product.name;
+  price.textContent = product.price;
+  picture.hidden = false;
+  picture.src = imageURL(product.image) || fallbackImage;
+  if (!card.isConnected) document.body.append(card);
+  card.hidden = false;
+  place();
+}
+function schedule(ms) {
+  clearTimeout(clock);
+  clock = setTimeout(tick, Math.max(0, ms));
+}
+async function tick() {
+  clearTimeout(clock);
+  if (document.hidden) return;
+  const pause = pausedUntil - Date.now();
+  if (pause > 0) { card.hidden = true; schedule(pause); return; }
+  if (document.querySelector('dialog[open],[aria-modal="true"]:not([hidden])')) {
+    card.hidden = true;
+    schedule(1500);
+    return;
+  }
+  if (loading) return;
+  const remaining = state.next - Date.now();
+  if (remaining > 0) {
+    if (card.hidden && state.current) render(state.current);
+    schedule(remaining);
+    return;
+  }
+  if (!card.hidden && (card.matches(':hover') || shadow.activeElement)) {
+    schedule(1000);
+    return;
+  }
+  loading = true;
+  try {
+    if (!state.queue.length) await fill();
+    const product = state.queue.shift();
+    state.next = Date.now() + (product ? PERIOD : 2000);
+    if (product) state.current = product;
+    sync();
+    if (product && !document.hidden && pausedUntil <= Date.now()) render(product);
+  } finally {
+    loading = false;
+    schedule(pausedUntil > Date.now() ? pausedUntil - Date.now() : state.next - Date.now());
+  }
+}
+close.addEventListener('click', () => {
+  pausedUntil = Date.now() + PAUSE;
+  save('localStorage', PAUSE_KEY, pausedUntil);
+  card.hidden = true;
+  schedule(PAUSE);
+});
+window.addEventListener('storage', event => {
+  if (event.key === PAUSE_KEY) {
+    pausedUntil = +load('localStorage', PAUSE_KEY) || 0;
+    tick();
+  }
+});
+window.addEventListener('pageshow', event => {
+  if (event.persisted) {
+    pausedUntil = +load('localStorage', PAUSE_KEY) || 0;
+    tick();
+  }
+});
+document.addEventListener('visibilitychange', tick);
+window.addEventListener('resize', () => { if (!card.hidden) place(); }, {passive:true});
+schedule(Math.max(1200, pausedUntil - Date.now()));
