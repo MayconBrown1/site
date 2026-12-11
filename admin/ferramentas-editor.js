@@ -1,7 +1,7 @@
 import {detailPath} from '/img/catalog-detail-url.js?v=1';
 import {getAuth,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/11.9.1/firebase-auth.js';
 import {getPrimaryAdminApp,setupMenu} from '/software/assets/firebase.js?v=ferramentas-editor-1';
-import {toolsApp,loadTools,saveTool} from '/ferramentas/catalog-data.js?v=editor-1';
+import {toolsApp,loadTools,saveTool} from '/ferramentas/catalog-data.js?v=visibilidade-1';
 const $=id=>document.getElementById(id);
 const auth=getAuth(toolsApp()), mainAuth=getAuth(getPrimaryAdminApp());
 const editor=$('tools-editor'), form=$('tool-form'), save=$('tools-save'), cancel=$('tools-cancel'), status=$('save-status');
@@ -25,6 +25,7 @@ function begin(product){
  editing=product?.id??null;
  form.reset();
  for(const key of fields)form.elements[key].value=product?.[key]??(key==='ordem'?nextOrder():'');
+ form.elements.oculta.checked=product?.oculta===true;
  $('form-title').textContent=editing?'Editar ferramenta':'Nova ferramenta';
  cancel.hidden=!editing;
  if(editing)form.elements.nome.focus();
@@ -32,12 +33,12 @@ function begin(product){
 function list(){
  const children=items.map(p=>{
   const item=document.createElement('li'), copy=document.createElement('span'), name=document.createElement('strong'), price=document.createElement('small');
-  name.textContent=p.name;price.textContent=p.price+' · '+p.grupo;
+  name.textContent=p.name;price.textContent=p.price+' · '+p.grupo+(p.oculta?' · Oculta no site':'');
   copy.append(name,price);
   const edit=document.createElement('button');edit.type='button';edit.className='button';edit.textContent='Editar';edit.setAttribute('aria-label','Editar '+p.name);
   edit.addEventListener('click',()=>{begin(p);say('Editando '+p.name);});
   const open=document.createElement('a');open.textContent='Ver página';open.href=detailPath('ferramentas',p.id);open.target='_blank';open.rel='noopener';
-  const actions=document.createElement('span');actions.className='edit-actions';if(open.getAttribute('href'))actions.append(open);actions.append(edit);
+  const actions=document.createElement('span');actions.className='edit-actions';if(!p.oculta&&open.getAttribute('href'))actions.append(open);actions.append(edit);
   item.append(copy,actions);return item;
  });
  $('tools-list').replaceChildren(...children);
@@ -55,7 +56,7 @@ async function sync(){
  }
  $('tools-state').textContent='Carregando catálogo…';
  try{
-   const all=await loadTools({requireOnline:true});
+   const all=await loadTools({requireOnline:true,includeHidden:true});
    if(version!==epoch)return;
    items=all;canWrite=true;editor.hidden=false;$('tools-state').textContent='';
    list();begin(null);
@@ -69,11 +70,12 @@ form.addEventListener('submit',async e=>{
  e.preventDefault();if(!canWrite||save.disabled)return;
  save.disabled=true;say('Salvando…');
  const data=Object.fromEntries(new FormData(form)), current=editing;
+ data.oculta=form.elements.oculta.checked;
  data.promocao=items.find(p=>p.id===current)?.promocao===true;
  try{
    await saveTool(current,data);
-   say('Ferramenta salva no catálogo.');
-   try{items=await loadTools({requireOnline:true});list();begin(null);}
+   say(data.oculta?'Ferramenta salva e oculta do site.':'Ferramenta salva e visível no site.');
+   try{items=await loadTools({requireOnline:true,includeHidden:true});list();begin(null);}
    catch{say('Ferramenta salva. Recarregue para atualizar a lista.');}
  }catch(e){say(e.code==='permission-denied'?'Sua conta não pode salvar no catálogo.':e.message,true);}
  finally{save.disabled=false;}

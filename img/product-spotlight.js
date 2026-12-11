@@ -7,7 +7,7 @@ import { detailPath } from '/img/catalog-detail-url.js?v=1';
 const PERIOD = 7000;
 const PAUSE = 120000;
 const PAUSE_KEY = 'mb-spotlight-pause-v1';
-const STATE_KEY = 'mb-spotlight-rotation-v3';
+const STATE_KEY = 'mb-spotlight-rotation-v4';
 const COURSE_RETRY = 30000;
 const BATCH = 8;
 const catalogs = listPublicCatalogs();
@@ -34,8 +34,8 @@ let pausedUntil = +load('localStorage', PAUSE_KEY) || 0;
 let clock, loading = false, apps, nextCourseFetch = 0;
 const sync = () => save('sessionStorage', STATE_KEY, {
   ...state,
-  streams: state.streams.map((stream, kind) => kind === courseKind ? {...stream, queue: []} : stream),
-  current: state.current?.isCourse ? null : state.current
+  streams: state.streams.map((stream, kind) => kind === courseKind ? {...stream, queue: []} : {...stream,queue:stream.queue.filter(p=>!p.isTool)}),
+  current: (state.current?.isCourse || state.current?.isTool) ? null : state.current
 });
 const originURL = (raw, base = location.origin) => {
   if (typeof raw !== 'string' || !raw.trim()) return '';
@@ -125,8 +125,8 @@ async function getService() {
 }
 
 async function getTools() {
-  const {loadTools} = await import('/ferramentas/catalog-data.js?v=editor-1');
-  return (await loadTools()).map(p=>({name:p.name,price:p.price,image:p.image,href:p.href}));
+  const {loadTools} = await import('/ferramentas/catalog-data.js?v=visibilidade-1');
+  return (await loadTools()).map(p=>({name:p.name,price:p.price,image:p.image,href:p.href,isTool:true}));
 }
 
 async function getCourses() {

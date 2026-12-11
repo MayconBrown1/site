@@ -1,4 +1,4 @@
-import {getFirestore, collection, getDocs, doc, setDoc} from 'https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore.js';
+import {getFirestore, collection, getDocsFromServer, doc, setDoc} from 'https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore.js';
 import {getCatalogFirebaseApps} from '/software/assets/firebase.js?v=ferramentas-editor-1';
 
 export function toolsApp(){return getCatalogFirebaseApps()[0];}
@@ -41,7 +41,7 @@ export function validateTool(input){
   if(!link||link.length>2000)throw Error('Use um caminho do site ou um link HTTPS da Cakto.');
   if(!imagem||imagem.length>2000)throw Error('Use o caminho ou o link HTTPS da imagem.');
   if(!Number.isInteger(ordem)||ordem<0||ordem>10000)throw Error('A ordem deve ser um número inteiro de 0 a 10000.');
-  return {nome,descricao,valor,link,imagem,promocao:input.promocao===true,grupo,ordem};
+  return {nome,descricao,valor,link,imagem,promocao:input.promocao===true,grupo,ordem,oculta:input.oculta===true};
 }
 export function normalizeTool(id,data){
   try {
@@ -49,15 +49,15 @@ export function normalizeTool(id,data){
     return {id,...p,name:p.nome,price:'R$ '+p.valor,href:p.link,image:p.imagem};
   }catch{return null;}
 }
-export async function loadTools({requireOnline=false}={}){
+export async function loadTools({requireOnline=false,includeHidden=false}={}){
   const getSeed=fetch('/ferramentas/produtos.json?v=editor-1',{signal:AbortSignal.timeout(4500)})
     .then(async r=>{if(!r.ok)throw Error('Catálogo base indisponível.');return r.json();});
   let timer;
-  const getLive=Promise.race([getDocs(toolsCollection()),new Promise((_,rej)=>{timer=setTimeout(()=>rej(Error('Não foi possível acessar o catálogo.')),5500);})])
+  const getLive=Promise.race([getDocsFromServer(toolsCollection()),new Promise((_,rej)=>{timer=setTimeout(()=>rej(Error('Não foi possível acessar o catálogo.')),5500);})])
     .finally(()=>clearTimeout(timer));
   const [seed,live]=await Promise.allSettled([getSeed,getLive]);
   if(requireOnline&&seed.status==='rejected')throw seed.reason;
-  if(requireOnline&&live.status==='rejected')throw live.reason;
+  if(live.status==='rejected')throw live.reason;
   if(seed.status==='rejected'&&live.status==='rejected')throw Error('Catálogo indisponível.');
   const items=new Map();
   if(seed.status==='fulfilled'&&Array.isArray(seed.value))for(const p of seed.value){
@@ -65,7 +65,7 @@ export async function loadTools({requireOnline=false}={}){
     if(item&&item.id)items.set(item.id,item);
   }
   if(live.status==='fulfilled')for(const d of live.value.docs){const item=normalizeTool(d.id,d.data());if(item)items.set(d.id,item);}
-  return [...items.values()].sort((a,b)=>a.ordem-b.ordem||a.nome.localeCompare(b.nome,'pt-BR'));
+  return [...items.values()].filter(p=>includeHidden || !p.oculta).sort((a,b)=>a.ordem-b.ordem||a.nome.localeCompare(b.nome,'pt-BR'));
 }
 export async function saveTool(id, data){
   const p=validateTool(data);

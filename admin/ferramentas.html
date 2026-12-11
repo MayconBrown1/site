@@ -55,9 +55,10 @@
  <label>Link do botão de compra (página de venda ou Cakto)<input name="link" required maxlength="2000" placeholder="/minha-ferramenta/"></label>
  <label>Imagem<input name="imagem" required maxlength="2000" placeholder="/img/exemplo.png ou https://…"></label>
  <label>Ordem na lista<input name="ordem" type="number" min="0" max="10000" step="1" value="90" required></label>
+ <div style="display:flex;align-items:center;gap:8px;margin:2px 0 12px"><input id="tool-hidden" name="oculta" type="checkbox" style="width:auto;min-height:auto"><label for="tool-hidden" style="display:inline;margin:0">Ocultar do site</label></div>
  <div class="edit-actions"><button class="button button-primary" id="tools-save" type="submit">Salvar ferramenta</button><button class="button" type="button" id="tools-cancel" hidden>Cancelar edição</button></div>
  </form>
  <p id="save-status" role="status"></p></div>
  <div class="edit-box"><h2>Catálogo atual</h2><a href="/ferramentas/" target="_blank" rel="noopener">Ver página pública</a><ul id="tools-list"></ul></div>
 </section></section></main>
-<script type="module" src="/admin/ferramentas-editor.js?v=produto-1"></script></body></html>
+<script type="module" src="/admin/ferramentas-editor.js?v=visibilidade-1"></script></body></html>

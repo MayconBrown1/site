@@ -1,5 +1,5 @@
 import {detailPath} from '/img/catalog-detail-url.js?v=1';
-import {loadTools} from './catalog-data.js?v=editor-1';
+import {loadTools} from './catalog-data.js?v=visibilidade-1';
 const grid=document.querySelector('.tools-grid');
 function make(tag,cls,text){
  const el=document.createElement(tag);
@@ -17,4 +17,9 @@ function card(p){
  const href=make('a','button primary','Ver detalhes');href.href=target;href.setAttribute('aria-label','Ver detalhes: '+p.name);
  actions.append(make('strong','',p.price),href);info.append(make('span','tool-tag',p.grupo),make('h2','',p.name),make('p','',p.descricao),actions);a.append(media,info);return a;
 }
-if(grid)loadTools().then(items=>{if(items.length)grid.replaceChildren(...items.filter(p=>detailPath('ferramentas',p.id)).map(card));}).catch(()=>{});
+const status=document.getElementById('tools-public-status');
+if(grid)loadTools().then(items=>{
+ const visible=items.filter(p=>detailPath('ferramentas',p.id));
+ grid.replaceChildren(...visible.map(card));
+ if(status){status.hidden=visible.length>0;if(!visible.length)status.textContent='Nenhuma ferramenta disponível no momento.';}
+}).catch(()=>{if(status)status.textContent='Não foi possível carregar as ferramentas. Atualize a página para tentar de novo.';});

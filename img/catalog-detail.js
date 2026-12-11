@@ -18,7 +18,7 @@ async function course(){
   price:data.preco, category:data.modalidade, sale:urlSegura(data.link)};
 }
 async function tool(){
- const {loadTools}=await import("/ferramentas/catalog-data.js?v=editor-1");
+ const {loadTools}=await import("/ferramentas/catalog-data.js?v=visibilidade-1");
  const p=(await loadTools()).find(item=>item.id===id);
  if(!p)return null;
  return {name:p.name,description:p.descricao,image:p.image,price:p.price,category:p.grupo,sale:p.href};
