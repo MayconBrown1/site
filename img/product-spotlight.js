@@ -37,7 +37,11 @@ const originURL = (raw, base = location.origin) => {
 function imageURL(raw) {
   if (typeof raw !== 'string' || !raw.trim()) return '';
   try {
-    const url = new URL(raw, location.origin);
+    const url = new URL(raw.trim(), location.origin);
+    // Old catalog entries may still use http:// for an image on this storefront.
+    if (url.protocol === 'http:' && location.protocol === 'https:' &&
+        url.hostname === location.hostname && !url.port) url.protocol = 'https:';
+    if (url.username || url.password) return '';
     return url.protocol === 'https:' || url.origin === location.origin ? url.href : '';
   } catch { return ''; }
 }
