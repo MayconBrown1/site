@@ -123,7 +123,7 @@
 <label id="short-position-wrap" hidden>Posição na categoria<select name="position"></select></label>
 <label id="short-hidden-wrap" hidden><input type="checkbox" name="hidden"> Ocultar este atalho do painel</label>
 <p id="short-modal-status" role="status"></p>
-<div class="short-actions"><button type="button" id="short-cancel">Cancelar</button><button type="submit" id="short-save">Salvar</button></div>
+<div class="short-actions"><button type="button" id="short-delete" class="mr-auto px-2 py-2 font-semibold text-red-700 hover:underline" hidden>Excluir atalho</button><button type="button" id="short-cancel">Cancelar</button><button type="submit" id="short-save">Salvar</button></div>
 </form></dialog>
 
 
@@ -192,7 +192,7 @@ function tocarNotificacao() {
       window.location.href = "/admin/login.html";
     } else {
 
-    import('/admin/atalhos-editor.js?v=2').then(m=>m.mountShortcuts(app,user)).catch(()=>{
+    import('/admin/atalhos-editor.js?v=3').then(m=>m.mountShortcuts(app,user)).catch(()=>{
       const p=document.getElementById('short-loading');
       if(p)p.textContent='Não foi possível carregar os atalhos. Atualize a página para tentar novamente.';
     });
