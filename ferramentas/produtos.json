@@ -22,5 +22,29 @@
     "price": "R$ 5,99",
     "href": "/mockup/camiseta-basica/",
     "image": "/img/FRENTE0002.jpg"
+  },
+  {
+    "name": "Pack Canva 4.900+",
+    "price": "R$ 5,99",
+    "href": "/pack-canva/",
+    "image": "/img/pack-canva.png"
+  },
+  {
+    "name": "Elvin Contour Black",
+    "price": "R$ 5,00",
+    "href": "/elvin-contour-black/",
+    "image": "/img/ferramenta-elvin.svg"
+  },
+  {
+    "name": "Extensão Resposta Rápida",
+    "price": "R$ 19,99",
+    "href": "/resposta-rapida-extensao/",
+    "image": "/img/ferramenta-resposta.svg"
+  },
+  {
+    "name": "Pack Premium com mais de 88 mil artes",
+    "price": "R$ 9,99",
+    "href": "/pack-artes-premium-coreldraw-2025.html",
+    "image": "/img/pack01.png"
   }
 ]
