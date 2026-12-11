@@ -149,7 +149,7 @@ export function siteHeader({ admin = false } = {}) {
           <a href="${home}">${admin ? "Painel" : "Início"}</a>
           <a href="${admin ? "/softwares-admin.html" : "/software/"}"${softwareCurrent}>Softwares</a>
           <a href="${admin ? "/matrizes-admin.html" : "/matrizes.html"}"${matrixCurrent}>Matrizes</a>
-          ${admin ? '<a href="/painel-mensagens.html">Mensagens</a>' : '<a href="/formatacao.html">Formatação</a><a class="nav-cta" href="/contato/">Contato</a>'}
+          ${admin ? '<a href="/ferramentas/">Ferramentas</a><a href="/painel-mensagens.html">Mensagens</a>' : '<a href="/formatacao.html">Formatação</a><a href="/ferramentas/">Ferramentas</a><a href="/curso/index.html">Curso</a><a class="nav-cta" href="/contato/">Contato</a>'}
         </nav>
       </div>
     </header>`;

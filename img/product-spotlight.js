@@ -1,5 +1,5 @@
 import { collection, documentId, getDocs, getFirestore, limit, orderBy, query, startAfter } from 'https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore.js';
-import { formatPrice, getCatalogFirebaseApps, listPublicCatalogs } from '/software/assets/firebase.js';
+import { formatPrice, getCatalogFirebaseApps, listPublicCatalogs } from '/software/assets/firebase.js?v=tools-1';
 
 const PERIOD = 10000;
 const PAUSE = 120000;
@@ -7,8 +7,9 @@ const PAUSE_KEY = 'mb-spotlight-pause-v1';
 const STATE_KEY = 'mb-spotlight-rotation-v1';
 const BATCH = 8;
 const catalogs = listPublicCatalogs();
-const groups = [{ static: true }].concat(catalogs.flatMap(({basePath, categories}, i) =>
-  Object.keys(categories).map(category => ({basePath, i, category}))));
+const catalogGroups = catalogs.flatMap(({basePath, categories}, i) =>
+  Object.keys(categories).map(category => ({basePath, i, category})));
+const groups = [{ static: 'service' }, catalogGroups[0], { static: 'tools' }, ...catalogGroups.slice(1)];
 const defaultState = () => ({group: 0, cursor: '', queue: [], current: null, next: 0});
 const load = (storage, key) => {
   try { return JSON.parse(window[storage].getItem(key)); } catch { return null; }
@@ -106,6 +107,15 @@ async function getService() {
     image: page.querySelector('[property="og:image"]')?.content }];
 }
 
+async function getTools() {
+  const response = await fetch('/ferramentas/produtos.json', {signal: AbortSignal.timeout(5000)});
+  if (!response.ok) return [];
+  const products = await response.json();
+  if (!Array.isArray(products)) return [];
+  return products.filter(p => originURL(p.href) && typeof p.name === 'string' && priceText(p.price))
+    .map(p => ({name: p.name, href: p.href, image: imageURL(p.image), price: priceText(p.price)}));
+}
+
 function advanceGroup() {
   state.group = (state.group + 1) % groups.length;
   state.cursor = '';
@@ -114,7 +124,7 @@ async function fill() {
   const group = groups[state.group];
   if (group.static) {
     advanceGroup();
-    state.queue = await getService().catch(() => []);
+    state.queue = await (group.static === 'tools' ? getTools() : getService()).catch(() => []);
     return;
   }
   try {

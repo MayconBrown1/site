@@ -40,13 +40,13 @@
     <link rel="manifest" href="manifest.json" />
 
     <link rel="stylesheet" href="img/home-v2.css" />
-    <script defer src="img/home-v2.js"></script>
+    <script defer src="img/home-v2.js?v=tools-1"></script>
   </head>
   <body>
     <a class="skip" href="#conteudo">Pular para o conteúdo</a>
     <header class="top"><div class="wrap top-inner">
       <a class="brand" href="index.html"><img src="img/logo-brown-preto.png" width="152" height="40" alt="Maycon Brown"></a>
-      <details class="nav-menu" data-menu><summary aria-controls="site-nav"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></summary><nav id="site-nav" aria-label="Menu principal"><a href="index.html" aria-current="page">Início</a><a href="software/">Softwares</a><a href="matrizes.html">Matrizes</a><a href="formatacao.html">Formatação</a><a href="/curso/index.html">Curso</a><a href="contato/">Contato</a></nav></details>
+      <details class="nav-menu" data-menu><summary aria-controls="site-nav"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></summary><nav id="site-nav" aria-label="Menu principal"><a href="index.html" aria-current="page">Início</a><a href="software/">Softwares</a><a href="matrizes.html">Matrizes</a><a href="formatacao.html">Formatação</a><a href="/ferramentas/">Ferramentas</a><a href="/curso/index.html">Curso</a><a href="contato/">Contato</a></nav></details>
     </div></header>
 
     <main id="conteudo" tabindex="-1">
@@ -126,80 +126,8 @@
 
     <footer class="foot"><div class="wrap footer-inner">
       <a class="brand" href="index.html"><img src="img/logo-brown-preto.png" width="152" height="40" alt="Maycon Brown"></a>
-      <nav aria-label="Links do rodapé"><a href="index.html" aria-current="page">Início</a><a href="software/">Softwares</a><a href="matrizes.html">Matrizes</a><a href="formatacao.html">Formatação</a><a href="/curso/index.html">Curso</a><a href="contato/">Contato</a></nav>
+      <nav aria-label="Links do rodapé"><a href="index.html" aria-current="page">Início</a><a href="software/">Softwares</a><a href="matrizes.html">Matrizes</a><a href="formatacao.html">Formatação</a><a href="/ferramentas/">Ferramentas</a><a href="/curso/index.html">Curso</a><a href="contato/">Contato</a></nav>
       <p>© 2026 Maycon Brown. Todos os direitos reservados.</p>
     </div></footer>
-    <div id="anuncio-container">
-      <div id="anuncio-box">
-        <button type="button" id="fechar-anuncio" aria-label="Fechar aviso">×</button>
-        <button type="button" id="anuncio-prev" class="anuncio-btn" aria-label="Aviso anterior">❮</button>
-        <button type="button" id="anuncio-next" class="anuncio-btn" aria-label="Próximo aviso">❯</button>
-        <a id="anuncio-link" href="#" target="_blank" rel="noopener noreferrer">
-          <img id="anuncio-img" src="" alt="Veja também">
-        </a>
-      </div>
-    </div>
-
-    <script>
-    document.addEventListener("DOMContentLoaded", function () {
-
-      const anuncios = [
-        { img: "/img/anuncio/1.png", link: "/contrato-aluguel/" },
-        { img: "/img/anuncio/2.png", link: "/curriculo" }
-      ];
-
-      let index = 0;
-      let intervalo;
-
-      const container = document.getElementById("anuncio-container");
-      const img = document.getElementById("anuncio-img");
-      const link = document.getElementById("anuncio-link");
-      const fechar = document.getElementById("fechar-anuncio");
-      const btnPrev = document.getElementById("anuncio-prev");
-      const btnNext = document.getElementById("anuncio-next");
-
-      const tempoFechado = localStorage.getItem("anuncioFechado");
-
-      if (tempoFechado && (Date.now() - tempoFechado < 1800000)) {
-        container.style.display = "none";
-      } else {
-        iniciar();
-      }
-
-      function mostrar() {
-        img.src = anuncios[index].img;
-        link.href = anuncios[index].link;
-      }
-
-      function iniciar() {
-        mostrar();
-        intervalo = setInterval(() => {
-          index = (index + 1) % anuncios.length;
-          mostrar();
-        }, 3000);
-      }
-
-      btnNext.onclick = () => {
-        clearInterval(intervalo);
-        index = (index + 1) % anuncios.length;
-        mostrar();
-        iniciar();
-      };
-
-      btnPrev.onclick = () => {
-        clearInterval(intervalo);
-        index = (index - 1 + anuncios.length) % anuncios.length;
-        mostrar();
-        iniciar();
-      };
-
-      fechar.onclick = () => {
-        container.style.display = "none";
-        localStorage.setItem("anuncioFechado", Date.now());
-      };
-
-    });
-    </script>
-
-  </body>
+    </body>
 </html>

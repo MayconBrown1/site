@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Gerador de Contrato de Aluguel",
+    "price": "R$ 9,99",
+    "href": "/contrato-aluguel/",
+    "image": "/img/ferramenta-contrato.svg"
+  },
+  {
+    "name": "Gerador de Currículo",
+    "price": "R$ 9,99",
+    "href": "/curriculo/",
+    "image": "/img/curriculo.png"
+  },
+  {
+    "name": "Correção do CorelDRAW",
+    "price": "R$ 9,99",
+    "href": "/correcao-corel/",
+    "image": "/img/ferramenta-corel.svg"
+  },
+  {
+    "name": "Mockup de Camiseta",
+    "price": "R$ 5,99",
+    "href": "/mockup/camiseta-basica/",
+    "image": "/img/FRENTE0002.jpg"
+  }
+]
