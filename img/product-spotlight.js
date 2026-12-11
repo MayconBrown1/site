@@ -4,13 +4,17 @@ import { formatPrice, getCatalogFirebaseApps, listPublicCatalogs } from '/softwa
 const PERIOD = 7000;
 const PAUSE = 120000;
 const PAUSE_KEY = 'mb-spotlight-pause-v1';
-const STATE_KEY = 'mb-spotlight-rotation-v1';
+const STATE_KEY = 'mb-spotlight-rotation-v2';
 const BATCH = 8;
 const catalogs = listPublicCatalogs();
-const catalogGroups = catalogs.flatMap(({basePath, categories}, i) =>
+const groups = catalogs.map(({basePath, categories}, i) =>
   Object.keys(categories).map(category => ({basePath, i, category})));
-const groups = [{ static: 'service' }, catalogGroups[0], { static: 'tools' }, ...catalogGroups.slice(1)];
-const defaultState = () => ({group: 0, cursor: '', queue: [], current: null, next: 0});
+groups.push([{ static: 'service' }, { static: 'tools' }]);
+const kinds = groups.map((_, i) => i);
+const defaultState = () => ({
+  streams: kinds.map(() => ({group: 0, cursor: '', queue: []})),
+  bag: [], last: -1, current: null, next: 0
+});
 const load = (storage, key) => {
   try { return JSON.parse(window[storage].getItem(key)); } catch { return null; }
 };
@@ -18,7 +22,7 @@ const save = (storage, key, value) => {
   try { window[storage].setItem(key, JSON.stringify(value)); } catch { /* storage unavailable */ }
 };
 const saved = load('sessionStorage', STATE_KEY);
-let state = saved && Number.isInteger(saved.group) && groups[saved.group] && Array.isArray(saved.queue)
+let state = saved && saved.streams?.length === kinds.length && Array.isArray(saved.bag)
   ? saved : defaultState();
 let pausedUntil = +load('localStorage', PAUSE_KEY) || 0;
 let clock, loading = false, apps;
@@ -116,30 +120,31 @@ async function getTools() {
     .map(p => ({name: p.name, href: p.href, image: imageURL(p.image), price: priceText(p.price)}));
 }
 
-function advanceGroup() {
-  state.group = (state.group + 1) % groups.length;
-  state.cursor = '';
+function advanceGroup(stream, kind) {
+  stream.group = (stream.group + 1) % groups[kind].length;
+  stream.cursor = '';
 }
-async function fill() {
-  const group = groups[state.group];
+async function fill(kind) {
+  const stream = state.streams[kind];
+  const group = groups[kind][stream.group];
   if (group.static) {
-    advanceGroup();
-    state.queue = await (group.static === 'tools' ? getTools() : getService()).catch(() => []);
+    advanceGroup(stream, kind);
+    stream.queue = await (group.static === 'tools' ? getTools() : getService()).catch(() => []);
     return;
   }
   try {
     apps ??= getCatalogFirebaseApps();
     const catalog = collection(getFirestore(apps[group.i]), group.category);
     const clauses = [orderBy(documentId()), limit(BATCH)];
-    if (state.cursor) clauses.splice(1, 0, startAfter(state.cursor));
+    if (stream.cursor) clauses.splice(1, 0, startAfter(stream.cursor));
     let timeout;
     const snap = await Promise.race([
       getDocs(query(catalog, ...clauses)),
       new Promise((_, reject) => { timeout = setTimeout(reject, 7000); })
     ]).finally(() => clearTimeout(timeout));
-    if (snap.size < BATCH) advanceGroup();
-    else state.cursor = snap.docs.at(-1).id;
-    state.queue = snap.docs.flatMap(doc => {
+    if (snap.size < BATCH) advanceGroup(stream, kind);
+    else stream.cursor = snap.docs.at(-1).id;
+    stream.queue = snap.docs.flatMap(doc => {
       const p = doc.data();
       const name = typeof p.nome === 'string' ? p.nome.trim() : '';
       if (!name || p.ativo === false || p.publicado === false || p.visivel === false) return [];
@@ -147,7 +152,44 @@ async function fill() {
       return [{name, price: priceText(p.valor) || formatPrice(null),
         image: imageURL(p.imagem), href: `${group.basePath}/produto/?${params}`}];
     });
-  } catch { advanceGroup(); }
+  } catch { advanceGroup(stream, kind); }
+}
+
+const pending = new Map();
+function warm() {
+  for (const kind of kinds) {
+    const stream = state.streams[kind];
+    if (stream.queue.length || pending.has(kind)) continue;
+    pending.set(kind, fill(kind).finally(() => { pending.delete(kind); sync(); }));
+  }
+}
+function shuffle(items) {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+function takeNext() {
+  const here = new URL(location.href);
+  for (const stream of state.streams) {
+    stream.queue = stream.queue.filter(product => {
+      const url = originURL(product.href);
+      if (!url) return false;
+      const there = new URL(url);
+      return here.pathname !== there.pathname || here.search !== there.search;
+    });
+  }
+  const ready = kinds.filter(kind => state.streams[kind].queue.length);
+  if (!ready.length) return;
+  if (!state.bag.length) state.bag = shuffle(kinds);
+  const other = ready.filter(kind => kind !== state.last);
+  const eligible = other.length ? other : ready;
+  const kind = state.bag.find(entry => eligible.includes(entry)) ?? shuffle(eligible)[0];
+  state.bag = state.bag.filter(entry => entry !== kind);
+  state.last = kind;
+  return state.streams[kind].queue.shift();
 }
 
 function place() {
@@ -203,6 +245,7 @@ async function tick() {
     return;
   }
   if (loading) return;
+  warm();
   const remaining = state.next - Date.now();
   if (remaining > 0) {
     if (card.hidden && state.current) render(state.current);
@@ -215,12 +258,11 @@ async function tick() {
   }
   loading = true;
   try {
-    if (!state.queue.length) await fill();
-    const product = state.queue.shift();
+    const product = takeNext();
     state.next = Date.now() + (product ? PERIOD : 2000);
     if (product) state.current = product;
     sync();
-    if (product && !document.hidden && pausedUntil <= Date.now()) render(product);
+    if (product && !document.hidden && pausedUntil <= Date.now()) { render(product); warm(); }
   } finally {
     loading = false;
     schedule(pausedUntil > Date.now() ? pausedUntil - Date.now() : state.next - Date.now());
