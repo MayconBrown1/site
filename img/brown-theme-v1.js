@@ -46,7 +46,7 @@
   if (window.top !== window || document.querySelector('script[data-mb-product-spotlight]')) return;
   const spotlight = document.createElement('script');
   spotlight.type = 'module';
-  spotlight.src = '/img/product-spotlight.js?v=editor-1';
+  spotlight.src = '/img/product-spotlight.js?v=cursos-1';
   spotlight.dataset.mbProductSpotlight = '';
   document.head.append(spotlight);
 })();

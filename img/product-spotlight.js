@@ -1,15 +1,21 @@
-import { collection, documentId, getDocs, getFirestore, limit, orderBy, query, startAfter } from 'https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore.js';
+import { collection, documentId, getDocs, getDocsFromServer, getFirestore, limit, orderBy, query, startAfter, where } from 'https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore.js';
 import { formatPrice, getCatalogFirebaseApps, listPublicCatalogs } from '/software/assets/firebase.js?v=tools-1';
+
+import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/11.9.1/firebase-app.js';
+import { detailPath } from '/img/catalog-detail-url.js?v=1';
 
 const PERIOD = 7000;
 const PAUSE = 120000;
 const PAUSE_KEY = 'mb-spotlight-pause-v1';
-const STATE_KEY = 'mb-spotlight-rotation-v2';
+const STATE_KEY = 'mb-spotlight-rotation-v3';
+const COURSE_RETRY = 30000;
 const BATCH = 8;
 const catalogs = listPublicCatalogs();
 const groups = catalogs.map(({basePath, categories}, i) =>
   Object.keys(categories).map(category => ({basePath, i, category})));
 groups.push([{ static: 'service' }, { static: 'tools' }]);
+const courseKind = groups.length;
+groups.push([{ static: 'courses' }]);
 const kinds = groups.map((_, i) => i);
 const defaultState = () => ({
   streams: kinds.map(() => ({group: 0, cursor: '', queue: []})),
@@ -25,8 +31,12 @@ const saved = load('sessionStorage', STATE_KEY);
 let state = saved && saved.streams?.length === kinds.length && Array.isArray(saved.bag)
   ? saved : defaultState();
 let pausedUntil = +load('localStorage', PAUSE_KEY) || 0;
-let clock, loading = false, apps;
-const sync = () => save('sessionStorage', STATE_KEY, state);
+let clock, loading = false, apps, nextCourseFetch = 0;
+const sync = () => save('sessionStorage', STATE_KEY, {
+  ...state,
+  streams: state.streams.map((stream, kind) => kind === courseKind ? {...stream, queue: []} : stream),
+  current: state.current?.isCourse ? null : state.current
+});
 const originURL = (raw, base = location.origin) => {
   if (typeof raw !== 'string' || !raw.trim()) return '';
   try {
@@ -89,7 +99,6 @@ picture.addEventListener('error', () => {
 const copy = document.createElement('span');
 copy.className = 'copy';
 const label = document.createElement('span');
-label.textContent = 'Produto em destaque';
 label.className = 'label';
 const name = document.createElement('strong');
 const price = document.createElement('span');
@@ -120,6 +129,27 @@ async function getTools() {
   return (await loadTools()).map(p=>({name:p.name,price:p.price,image:p.image,href:p.href}));
 }
 
+async function getCourses() {
+  const appName = 'mb-spotlight-courses';
+  const app = getApps().find(a => a.name === appName)
+    ?? initializeApp({projectId: 'mayconbrown-bda8c'}, appName);
+  const courses = collection(getFirestore(app), 'cursos');
+  let timeout;
+  const result = await Promise.race([
+    getDocsFromServer(query(courses, where('publicado', '==', true))),
+    new Promise((_, reject) => { timeout = setTimeout(reject, 5500); })
+  ]).finally(() => clearTimeout(timeout));
+  return result.docs.flatMap(doc => {
+    const data = doc.data();
+    const name = typeof data.nome === 'string' ? data.nome.trim() : '';
+    const href = detailPath('curso',doc.id);
+    if (!name || !href || data.publicado !== true) return [];
+    const price = typeof data.preco === 'string' ? data.preco.trim() : '';
+    return [{name, href, price: priceText(price) || price,
+      image: imageURL(data.imagem) || '/img/curso-destaque.svg', isCourse: true}];
+  });
+}
+
 function advanceGroup(stream, kind) {
   stream.group = (stream.group + 1) % groups[kind].length;
   stream.cursor = '';
@@ -129,7 +159,12 @@ async function fill(kind) {
   const group = groups[kind][stream.group];
   if (group.static) {
     advanceGroup(stream, kind);
-    stream.queue = await (group.static === 'tools' ? getTools() : getService()).catch(() => []);
+    if (group.static === 'courses') {
+      stream.queue = shuffle(await getCourses().catch(() => []));
+      if (!stream.queue.length) nextCourseFetch = Date.now() + COURSE_RETRY;
+    } else {
+      stream.queue = await (group.static === 'tools' ? getTools() : getService()).catch(() => []);
+    }
     return;
   }
   try {
@@ -159,7 +194,8 @@ const pending = new Map();
 function warm() {
   for (const kind of kinds) {
     const stream = state.streams[kind];
-    if (stream.queue.length || pending.has(kind)) continue;
+    if (stream.queue.length || pending.has(kind) ||
+        (kind === courseKind && Date.now() < nextCourseFetch)) continue;
     pending.set(kind, fill(kind).finally(() => { pending.delete(kind); sync(); }));
   }
 }
@@ -222,6 +258,9 @@ function render(product) {
     return;
   }
   link.href = href;
+  const headline = product.isCourse ? 'Curso em destaque' : 'Produto em destaque';
+  label.textContent = headline;
+  card.setAttribute('aria-label', headline);
   name.textContent = product.name;
   name.title = product.name;
   price.textContent = product.price;
