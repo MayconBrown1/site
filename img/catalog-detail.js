@@ -1,0 +1,58 @@
+import {validId,detailPath} from "/img/catalog-detail-url.js?v=1";
+const main=document.querySelector("[data-detail-kind]"), status=document.getElementById("detalhe-status"), card=document.getElementById("detalhe-item");
+const kind=main.dataset.detailKind, id=new URLSearchParams(location.search).get("id"), tools=kind==="ferramentas";
+function make(tag,cls,txt){
+ const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e;
+}
+async function course(){
+ const [{cursos},{urlSegura},{doc,getDocFromServer}]=await Promise.all([
+  import("/curso/dados.js?v=1"), import("/curso/campos.js?v=1"),
+  import("https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore.js")
+ ]);
+ let snap;
+ try{snap=await getDocFromServer(doc(cursos,id));}
+ catch(error){if(error.code==="permission-denied")return null;throw error;}
+ const data=snap.data();
+ if(!data||data.publicado!==true)return null;
+ return {name:data.nome, description:data.descricao, image:urlSegura(data.imagem),
+  price:data.preco, category:data.modalidade, sale:urlSegura(data.link)};
+}
+async function tool(){
+ const {loadTools}=await import("/ferramentas/catalog-data.js?v=editor-1");
+ const p=(await loadTools()).find(item=>item.id===id);
+ if(!p)return null;
+ return {name:p.name,description:p.descricao,image:p.image,price:p.price,category:p.grupo,sale:p.href};
+}
+function render(item){
+ const body=make("div","mb-detail-info");
+ if(item.category)body.append(make("span","mb-detail-tag",item.category));
+ body.append(make("h1","",item.name));
+ if(item.description)body.append(make("p","mb-detail-description",item.description));
+ if(item.price)body.append(make("p","mb-detail-price",item.price));
+ if(item.sale){
+  const u=new URL(item.sale,location.origin);
+  const selfPath="/"+kind+"/produto/";
+  // Accept the original sale URL, but never send the visitor back to this detail page.
+  if((u.protocol==="https:"||u.origin===location.origin) && !u.username&&!u.password &&
+    !(u.origin===location.origin && (u.pathname===selfPath||u.pathname===selfPath+"index.html"))){
+    const direct=u.hostname==="pay.cakto.com.br";
+    const link=make("a","mb-detail-cta",tools?(direct?"Comprar":"Ir para a página de venda"):"Inscrever-se");
+    link.href=u.href;body.append(link);
+  }
+ }
+ if(item.image){
+  const figure=make("div","mb-detail-media"), img=make("img");
+  img.src=item.image;img.alt=item.name;img.decoding="async";
+  img.addEventListener("error",()=>{figure.remove();card.classList.remove("mb-has-image");},{once:true});
+  figure.append(img);card.classList.add("mb-has-image");card.append(figure);
+ }
+ card.append(body);card.hidden=false;status.hidden=true;document.title=item.name+" | Maycon Brown";
+}
+if(!validId(id)||!detailPath(kind,id)){status.textContent="Item não encontrado.";}
+else {
+ try{
+  const item=await (tools?tool():course());
+  if(item)render(item);
+  else status.textContent=tools?"Ferramenta não encontrada.":"Curso não encontrado ou ainda não publicado.";
+ }catch{status.textContent="Não foi possível carregar agora. Atualize a página para tentar de novo.";}
+}

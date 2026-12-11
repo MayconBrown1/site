@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=AW-17422199106"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'AW-17422199106');
+    </script>
+
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Detalhes | Cursos | Maycon Brown</title>
+    <link rel="shortcut icon" href="/img/icone.png" type="image/x-icon">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              ink:      '#0A0F14',
+              surface:  '#111820',
+              surface2: '#161F29',
+              line:     '#242E39',
+              mint:     '#2FE6A6',
+              mintdim:  '#1C8F6C',
+              amber:    '#E8A33D',
+              paper:    '#F4F6F5'
+            },
+            fontFamily: {
+              display: ['Sora', 'sans-serif'],
+              body: ['Inter', 'sans-serif'],
+              mono: ['JetBrains Mono', 'monospace']
+            }
+          }
+        }
+      }
+
+      function toggleMenu() {
+        const menu = document.getElementById('mobile-menu');
+        menu.classList.toggle('hidden');
+      }
+    </script>
+
+    <style>
+      html { scroll-behavior: smooth; }
+
+      body {
+        background-color: #0A0F14;
+        background-image:
+          radial-gradient(circle at 15% 0%, rgba(47,230,166,0.10), transparent 40%),
+          radial-gradient(circle at 85% 20%, rgba(232,163,61,0.08), transparent 35%),
+          linear-gradient(#0A0F14, #0A0F14);
+        font-family: 'Inter', sans-serif;
+        min-height: 100vh;
+      }
+
+      .grid-overlay {
+        background-image:
+          linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+        background-size: 44px 44px;
+        mask-image: radial-gradient(circle at center, black, transparent 75%);
+      }
+
+      .glass-nav {
+        background: rgba(244,246,245,0.97);
+        backdrop-filter: blur(8px);
+      }
+
+      .status-card {
+        background: linear-gradient(180deg, #131B24 0%, #111820 100%);
+        border: 1px solid #242E39;
+      }
+
+      .btn-primary {
+        background: #2FE6A6;
+        color: #0A0F14;
+        transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+      }
+      .btn-primary:hover {
+        background: #56f0bb;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px -10px rgba(47,230,166,0.55);
+      }
+
+      .btn-secondary {
+        border: 1px solid #3A4652;
+        color: #E7ECEF;
+        transition: border-color .2s ease, background .2s ease;
+      }
+      .btn-secondary:hover {
+        border-color: #2FE6A6;
+        background: rgba(47,230,166,0.06);
+      }
+
+      .pulse-dot {
+        animation: pulse 1.8s ease-in-out infinite;
+      }
+      @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: .35; }
+      }
+    </style>
+    <link rel="stylesheet" href="/img/brown-theme-v1.css">
+  <script defer src="/img/brown-theme-v1.js?v=vitrine-3"></script>
+<link rel="stylesheet" href="/img/catalog-detail.css?v=1">
+</head>
+
+  <body data-mb-theme="store" class="text-paper antialiased">
+
+    <!-- Navbar -->
+    <header class="glass-nav sticky top-0 z-50 border-b border-black/5">
+      <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+        <a href="/index.html" class="flex items-center">
+          <img src="/img/logo-brown-preto.png" alt="Maycon Brown" class="h-9" />
+        </a>
+        <button class="md:hidden focus:outline-none text-ink" onclick="toggleMenu()">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+          </svg>
+        </button>
+        <nav class="hidden md:flex items-center space-x-8 font-body text-sm font-medium text-ink/70">
+          <a href="/index.html" class="hover:text-mintdim transition-colors">Início</a>
+          <a href="/software/" class="hover:text-mintdim transition-colors">Softwares</a>
+          <a href="/matrizes.html" class="hover:text-mintdim transition-colors">Matrizes</a>
+          <a href="/formatacao.html" class="hover:text-mintdim transition-colors">Formatação</a>
+          <a href="/ferramentas/">Ferramentas</a><a href="/curso/index.html" class="text-ink font-semibold">Curso</a>
+          <a href="/contato/" class="ml-2 px-4 py-2 rounded-full bg-ink text-paper hover:bg-mintdim transition-colors">Contato</a>
+        </nav>
+      </div>
+
+      <div id="mobile-menu" class="hidden md:hidden px-4 pb-4 bg-paper">
+        <nav class="flex flex-col space-y-3 font-body text-ink">
+          <a href="/index.html">Início</a>
+          <a href="/software/">Softwares</a>
+          <a href="/matrizes.html">Matrizes</a>
+          <a href="/formatacao.html">Formatação</a>
+          <a href="/ferramentas/">Ferramentas</a><a href="/curso/index.html" class="font-semibold">Curso</a>
+          <a href="/contato/">Contato</a>
+        </nav>
+      </div>
+    </header>
+
+    
+  <main id="conteudo" class="mb-catalog-detail" data-detail-kind="curso">
+    <a class="mb-detail-back" href="/curso/">← Voltar para Cursos</a>
+    <p id="detalhe-status" role="status">Carregando informações…</p>
+    <article id="detalhe-item" class="mb-detail-card" hidden></article>
+  </main>
+  <script type="module" src="/img/catalog-detail.js?v=1"></script>
+
+
+    
+
+    <!-- Rodapé -->
+    <footer class="border-t border-line py-10">
+      <div class="container mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-6">
+        <img src="/img/logo-brown-preto.png" alt="Maycon Brown" class="h-8 opacity-90 bg-paper rounded px-2 py-1" />
+        <nav class="flex flex-wrap gap-x-6 gap-y-2 text-sm text-paper/60 font-body">
+          <a href="/index.html" class="hover:text-mint">Início</a>
+          <a href="/software/" class="hover:text-mint">Softwares</a>
+          <a href="/matrizes.html" class="hover:text-mint">Matrizes</a>
+          <a href="/formatacao.html" class="hover:text-mint">Formatação</a>
+          <a href="/ferramentas/">Ferramentas</a><a href="/curso/index.html" class="hover:text-mint">Curso</a>
+          <a href="/contato/" class="hover:text-mint">Contato</a>
+        </nav>
+        <p class="text-xs text-paper/40">&copy; 2026 Maycon Brown. Todos os direitos reservados.</p>
+      </div>
+    </footer>
+
+  </body>
+</html>

@@ -1,3 +1,4 @@
+import {detailPath} from '/img/catalog-detail-url.js?v=1';
 import {getAuth,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/11.9.1/firebase-auth.js';
 import {getPrimaryAdminApp,setupMenu} from '/software/assets/firebase.js?v=ferramentas-editor-1';
 import {toolsApp,loadTools,saveTool} from '/ferramentas/catalog-data.js?v=editor-1';
@@ -35,7 +36,9 @@ function list(){
   copy.append(name,price);
   const edit=document.createElement('button');edit.type='button';edit.className='button';edit.textContent='Editar';edit.setAttribute('aria-label','Editar '+p.name);
   edit.addEventListener('click',()=>{begin(p);say('Editando '+p.name);});
-  item.append(copy,edit);return item;
+  const open=document.createElement('a');open.textContent='Ver página';open.href=detailPath('ferramentas',p.id);open.target='_blank';open.rel='noopener';
+  const actions=document.createElement('span');actions.className='edit-actions';if(open.getAttribute('href'))actions.append(open);actions.append(edit);
+  item.append(copy,actions);return item;
  });
  $('tools-list').replaceChildren(...children);
 }

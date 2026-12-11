@@ -1,3 +1,4 @@
+import {detailPath} from '/img/catalog-detail-url.js?v=1';
 import {app,cursos} from "/curso/dados.js?v=1";
 import {campos,normalizar} from "/curso/campos.js?v=1";
 import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/11.9.1/firebase-auth.js";
@@ -40,7 +41,11 @@ onAuthStateChanged(auth,user=>{
         form.elements.publicado.checked=item.publicado===true;
         $("form-title").textContent="Editar curso"; cancel.hidden=false; status.textContent=""; form.elements.nome.focus();
       };
-      li.append(label,btn);list.append(li);
+      const actions=document.createElement("span");actions.className="edit-actions";
+      if(item.publicado && detailPath("curso",item.id)){
+        const open=document.createElement("a");open.textContent="Ver página";open.href=detailPath("curso",item.id);open.target="_blank";open.rel="noopener";actions.append(open);
+      }
+      actions.append(btn);li.append(label,actions);list.append(li);
     }
   },()=>{authorized=false;editor.hidden=true;state.textContent="Não foi possível abrir os cursos no Firebase. Recarregue a página para tentar de novo.";});
 });
