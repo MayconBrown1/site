@@ -112,7 +112,7 @@ async function getService() {
   const value = priceText(amount);
   if (!value) return [];
   return [{ name: 'Formatação remota', price: value, href: '/formatacao.html',
-    image: page.querySelector('[property="og:image"]')?.content }];
+    image: '/img/ferramenta-formatacao.svg' }];
 }
 
 async function getTools() {
