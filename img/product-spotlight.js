@@ -188,8 +188,9 @@ function takeNext() {
   const ready = kinds.filter(kind => state.streams[kind].queue.length);
   if (!ready.length) return;
   if (!state.bag.length) state.bag = shuffle(kinds);
-  const other = ready.filter(kind => kind !== state.last);
-  const eligible = other.length ? other : ready;
+  const eligible = ready.filter(kind => kind !== state.last);
+  // Don't fall back to another product of the same type while the others load.
+  if (!eligible.length) return;
   const kind = state.bag.find(entry => eligible.includes(entry)) ?? shuffle(eligible)[0];
   state.bag = state.bag.filter(entry => entry !== kind);
   state.last = kind;
@@ -264,7 +265,8 @@ async function tick() {
   try {
     const product = takeNext();
     state.next = Date.now() + (product ? PERIOD : 2000);
-    if (product) state.current = product;
+    state.current = product ?? null;
+    if (!product) card.hidden = true;
     sync();
     if (product && !document.hidden && pausedUntil <= Date.now()) { render(product); warm(); }
   } finally {
