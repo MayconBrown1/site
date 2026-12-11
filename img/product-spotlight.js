@@ -1,7 +1,7 @@
 import { collection, documentId, getDocs, getFirestore, limit, orderBy, query, startAfter } from 'https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore.js';
 import { formatPrice, getCatalogFirebaseApps, listPublicCatalogs } from '/software/assets/firebase.js?v=tools-1';
 
-const PERIOD = 10000;
+const PERIOD = 7000;
 const PAUSE = 120000;
 const PAUSE_KEY = 'mb-spotlight-pause-v1';
 const STATE_KEY = 'mb-spotlight-rotation-v1';
