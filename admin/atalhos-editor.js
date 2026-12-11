@@ -3,24 +3,42 @@ const $=id=>document.getElementById(id);
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,' ');
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;}
 function button(text,cls,click){const e=el('button',cls,text);e.type='button';e.addEventListener('click',click);return e;}
+function moveShortcut(links,id,category,afterId){
+ const from=links.findIndex(x=>x.id===id&&x.category===category);
+ if(from<0)throw Error('Atalho não encontrado.');
+ const anchor=links.findIndex(x=>x.category===category&&(afterId?x.id===afterId:true));
+ if(anchor<0||afterId===id)throw Error('A ordem mudou em outra aba. Reabra o editor e tente novamente.');
+ const destination=anchor+(afterId?1:0)-(from<anchor?1:0);
+ const [item]=links.splice(from,1);
+ links.splice(destination,0,item);
+}
 let started=false;
 export function mountShortcuts(app,user){
  if(started)return;started=true;
  const root=$('short-root'),loading=$('short-loading'),toast=$('short-toast'),retry=$('short-retry'),addCategory=$('short-add-cat');
  if(user?.uid!==ownerUid){loading.textContent='Atalhos privados da conta proprietária.';return;}
  const dialog=$('short-dialog'),form=$('short-form'),save=$('short-save'),note=$('short-modal-status'),search=$('searchInput'),result=$('admin-search-status');
- const {record,title,url,mode,hidden}=form.elements;
- let model=null,editing=null,stop=null;
+ const {record,title,url,mode,hidden,position}=form.elements;
+ let model=null,editing=null,stop=null,originalPosition='';
+ const option=(value,text)=>{const o=el('option','',text);o.value=value;return o;};
  const tileClass='bg-blue-600 hover:bg-green-700 text-white font-semibold py-3 px-3 rounded-lg shadow short-tile';
  function loadSelected(){
    const x=model.links.find(v=>v.id===record.value);if(!x)return;
    title.value=x.title;url.value=x.url;mode.value=x.mode;hidden.checked=x.hidden;
+   if(!position)return;
+   const members=model.links.filter(v=>v.category===x.category);
+   const index=members.findIndex(v=>v.id===x.id);
+   originalPosition=members[index-1]?.id||'';
+   position.replaceChildren(option('','1 · Primeiro da categoria'),...members.filter(v=>v.id!==x.id).map((v,i)=>
+     option(v.id,(i+2)+' · Depois de '+v.title+(v.hidden?' (oculto)':''))));
+   position.value=originalPosition;position.disabled=members.length<2;
  }
  function openEditor(kind,category=null){
    const isLink=kind.startsWith('link-'), isEdit=kind==='link-edit';
    if(isEdit&&!model.links.some(x=>x.category===category.id)){toast.textContent='Esta categoria ainda não tem atalhos.';return;}
    editing={kind,category};form.reset();note.textContent='';
    $('short-record-wrap').hidden=$('short-hidden-wrap').hidden=!isEdit;
+   if(position)$('short-position-wrap').hidden=!isEdit;
    $('short-url-wrap').hidden=$('short-mode-wrap').hidden=!isLink;
    url.required=isLink;title.maxLength=isLink?220:150;
    $('short-modal-title').textContent=kind==='cat-add'?'Nova categoria':kind==='cat-edit'?'Editar categoria':isEdit?'Editar atalhos · '+category.title:'Novo atalho · '+category.title;
@@ -77,7 +95,7 @@ export function mountShortcuts(app,user){
  form.addEventListener('submit',async e=>{
    e.preventDefault();if(!editing||save.disabled)return;
    save.disabled=true;note.textContent='Salvando no Firebase…';
-   const {kind,category}=editing,label=title.value.trim(),value=url.value.trim(),action=mode.value,chosen=record.value,hide=hidden.checked,newId=crypto.randomUUID();
+   const {kind,category}=editing,label=title.value.trim(),value=url.value.trim(),action=mode.value,chosen=record.value,hide=hidden.checked,afterId=position?.value,hasMoved=Boolean(position)&&afterId!==originalPosition,newId=crypto.randomUUID();
    try{
      let change;
      if(kind.startsWith('cat-')){if(!label||label.length>150)throw Error('Digite o nome da categoria.');}
@@ -98,6 +116,7 @@ export function mountShortcuts(app,user){
          if(!x)throw Error('Atalho não encontrado.');
          if(x.mode!==action)x.target=action==='open'?'_blank':'';
          Object.assign(x,change,{hidden:hide});
+         if(hasMoved)moveShortcut(c.links,chosen,category.id,afterId);
        }
        return c;
      });
