@@ -120,6 +120,7 @@
 <label>Nome<input name="title" maxlength="220" required></label>
 <label id="short-url-wrap">Link<input name="url" maxlength="4000" placeholder="https://… ou /caminho"></label>
 <label id="short-mode-wrap">Ao tocar<select name="mode"><option value="open">Abrir link</option><option value="copy">Copiar link</option></select></label>
+<label id="short-position-wrap" hidden>Posição na categoria<select name="position"></select></label>
 <label id="short-hidden-wrap" hidden><input type="checkbox" name="hidden"> Ocultar este atalho do painel</label>
 <p id="short-modal-status" role="status"></p>
 <div class="short-actions"><button type="button" id="short-cancel">Cancelar</button><button type="submit" id="short-save">Salvar</button></div>
@@ -191,7 +192,7 @@ function tocarNotificacao() {
       window.location.href = "/admin/login.html";
     } else {
 
-    import('/admin/atalhos-editor.js?v=1').then(m=>m.mountShortcuts(app,user)).catch(()=>{
+    import('/admin/atalhos-editor.js?v=2').then(m=>m.mountShortcuts(app,user)).catch(()=>{
       const p=document.getElementById('short-loading');
       if(p)p.textContent='Não foi possível carregar os atalhos. Atualize a página para tentar novamente.';
     });
