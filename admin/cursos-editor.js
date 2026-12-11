@@ -1,3 +1,4 @@
+import {editorDialog } from "/admin/editor-dialog.js?v=1";
 import {detailPath} from '/img/catalog-detail-url.js?v=1';
 import {app,cursos} from "/curso/dados.js?v=1";
 import {campos,normalizar} from "/curso/campos.js?v=1";
@@ -7,10 +8,14 @@ const $=id=>document.getElementById(id), auth=getAuth(app), form=$("curso-form")
 const state=$("tools-state"), status=$("save-status"), list=$("tools-list");
 const editor=$("tools-editor"), submit=$("tools-save"), cancel=$("tools-cancel");
 let editing=null, stop, authorized=false;
+const modal=editorDialog($("editor-dialog"),()=>submit.disabled);
+const add=$("editor-add"), notice=$("editor-notice");
+add.onclick=()=>{reset();modal.open();};
+modal.onDismiss=reset;
 function reset(){
-  editing=null; form.reset(); $("form-title").textContent="Novo curso"; cancel.hidden=true;
+  editing=null; form.reset(); $("form-title").textContent="Novo curso"; status.textContent="";
 }
-cancel.onclick=()=>{reset();status.textContent="Edição cancelada.";};
+cancel.onclick=modal.dismiss;
 document.querySelector("[data-menu-button]").onclick=event=>{
   const open=$("cursos-admin-menu").classList.toggle("open");
   event.currentTarget.setAttribute("aria-expanded",String(open));
@@ -20,7 +25,7 @@ $("tools-logout").onclick=async()=>{
   catch{state.textContent="Não foi possível sair. Tente novamente.";}
 };
 onAuthStateChanged(auth,user=>{
-  stop?.(); authorized=false; editor.hidden=true; $("tools-auth").hidden=!!user;
+  stop?.(); authorized=false; modal.close(); editor.hidden=true; $("tools-auth").hidden=!!user;
   list.replaceChildren(); reset();
   if(!user){state.textContent="Entre com sua conta de administrador.";return;}
   if(user.uid!=="V2V9wAwTj9M29hO0wwblfZSLHCm2"){state.textContent="Sua conta não tem acesso ao editor de Cursos.";return;}
@@ -33,13 +38,13 @@ onAuthStateChanged(auth,user=>{
     for(const item of items){
       const li=document.createElement("li"), label=document.createElement("span"), btn=document.createElement("button");
       label.textContent=item.nome+(item.publicado?" (Publicado)":" (Rascunho)");
-      btn.type="button";btn.className="button";btn.textContent="Editar";
+      btn.type="button";btn.className="button";btn.textContent="Editar";btn.setAttribute("aria-haspopup","dialog");
       btn.onclick=()=>{
         if(submit.disabled)return;
         editing=item.id;
         for(const k of Object.keys(campos)) form.elements[k].value=item[k]??"";
         form.elements.publicado.checked=item.publicado===true;
-        $("form-title").textContent="Editar curso"; cancel.hidden=false; status.textContent=""; form.elements.nome.focus();
+        $("form-title").textContent="Editar curso"; status.textContent=""; modal.open();
       };
       const actions=document.createElement("span");actions.className="edit-actions";
       if(item.publicado && detailPath("curso",item.id)){
@@ -50,14 +55,14 @@ onAuthStateChanged(auth,user=>{
   },()=>{authorized=false;editor.hidden=true;state.textContent="Não foi possível abrir os cursos no Firebase. Recarregue a página para tentar de novo.";});
 });
 form.onsubmit=async event=>{
-  event.preventDefault();if(!authorized||submit.disabled)return;
+  event.preventDefault();if(!authorized||submit.disabled||!modal.isOpen())return;
   const values=Object.fromEntries(new FormData(form));values.publicado=form.elements.publicado.checked;
   const id=editing;
   submit.disabled=true;cancel.disabled=true;status.textContent="Salvando…";
   try{
     const item=normalizar(values), data={...item,atualizadoEm:serverTimestamp()};
     if(id)await updateDoc(doc(cursos,id),data);else await addDoc(cursos,data);
-    reset();status.textContent=item.publicado?"Curso salvo e publicado no site.":"Curso salvo como rascunho.";
+    modal.close();reset();notice.textContent=item.publicado?"Curso salvo e publicado no site.":"Curso salvo como rascunho.";add.focus();
   }catch(e){status.textContent=e.code?"Não foi possível salvar no Firebase. Confira sua conexão e tente novamente.":e.message;}
   finally{submit.disabled=false;cancel.disabled=false;}
 };

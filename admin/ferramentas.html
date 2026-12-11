@@ -47,7 +47,7 @@
 <p id="tools-state" role="status">Conferindo seu acesso…</p>
 <div id="tools-auth" hidden><a href="/admin/login.html?next=%2Fadmin%2Fferramentas.html" class="button button-primary">Entrar no painel</a></div>
 <section id="tools-editor" hidden>
- <div class="edit-box"><h2 id="form-title">Nova ferramenta</h2>
+ <dialog class="edit-box mb-editor-dialog" id="editor-dialog" aria-labelledby="form-title"><button class="mb-editor-close" type="button" data-editor-close aria-label="Fechar formulário">×</button><h2 id="form-title">Nova ferramenta</h2>
  <form id="tool-form">
  <label>Nome<input name="nome" required maxlength="120"></label>
  <div class="edit-cols"><label>Categoria<input name="grupo" required maxlength="50" placeholder="Ex.: Design"></label><label>Preço em reais<input name="valor" inputmode="decimal" required maxlength="40" placeholder="19,99"></label></div>
@@ -56,9 +56,9 @@
  <label>Imagem<input name="imagem" required maxlength="2000" placeholder="/img/exemplo.png ou https://…"></label>
  <label>Ordem na lista<input name="ordem" type="number" min="0" max="10000" step="1" value="90" required></label>
  <div style="display:flex;align-items:center;gap:8px;margin:2px 0 12px"><input id="tool-hidden" name="oculta" type="checkbox" style="width:auto;min-height:auto"><label for="tool-hidden" style="display:inline;margin:0">Ocultar do site</label></div>
- <div class="edit-actions"><button class="button button-primary" id="tools-save" type="submit">Salvar ferramenta</button><button class="button" type="button" id="tools-cancel" hidden>Cancelar edição</button></div>
+ <div class="edit-actions"><button class="button button-primary" id="tools-save" type="submit">Salvar ferramenta</button><button class="button" type="button" id="tools-cancel">Cancelar</button></div>
  </form>
- <p id="save-status" role="status"></p></div>
- <div class="edit-box"><h2>Catálogo atual</h2><a href="/ferramentas/" target="_blank" rel="noopener">Ver página pública</a><ul id="tools-list"></ul></div>
+ <p id="save-status" role="status"></p></dialog>
+ <div class="edit-box"><h2>Catálogo atual</h2><a href="/ferramentas/" target="_blank" rel="noopener">Ver página pública</a><div class="mb-editor-toolbar"><button class="button button-secondary mb-editor-add" type="button" id="editor-add" aria-haspopup="dialog" aria-controls="editor-dialog"><span aria-hidden="true">+</span> Nova ferramenta</button></div><p id="editor-notice" role="status"></p><ul id="tools-list"></ul></div>
 </section></section></main>
-<script type="module" src="/admin/ferramentas-editor.js?v=visibilidade-1"></script></body></html>
+<script type="module" src="/admin/ferramentas-editor.js?v=modal-1"></script></body></html>

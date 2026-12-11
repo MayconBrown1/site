@@ -1,6 +1,6 @@
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-auth.js";
 import { getFirestore, collection, getDocs, doc, getDoc, addDoc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore.js";
-import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-storage.js";
+import {editorDialog, catalogUrlInput } from "/admin/editor-dialog.js?v=1";
 import { categoryUrl, formatPrice, getCatalogConfig, getCategoryFromPage, getFirebaseApp, getPrimaryAdminApp, productUrl, setupMenu, siteHeader } from "./firebase.js";
 
 const category = getCategoryFromPage();
@@ -18,9 +18,10 @@ if (!category) {
   const auth = getAuth(app);
   const primaryAuth = getAuth(getPrimaryAdminApp());
   const db = getFirestore(app);
-  const storage = getStorage(app);
   const meta = catalog.categories[category];
   let editingId = null;
+  let editRequest = 0;
+  let saving = false;
   let products = [];
 
   document.title = `Gerenciar ${meta.label} | Maycon Brown`;
@@ -40,31 +41,32 @@ if (!category) {
           </div>
         </div>
 
-        <section class="panel" aria-labelledby="form-title">
+        <dialog class="panel mb-editor-dialog" id="editor-dialog" aria-labelledby="form-title">
+          <button class="mb-editor-close" type="button" data-editor-close aria-label="Fechar formulário">×</button>
           <h2 id="form-title" style="margin-top:0">${addItem}</h2>
           <form id="product-form">
             <div class="form-grid">
               <div class="field"><label for="nome">Nome ${catalog.itemLabel === "matriz" ? "da matriz" : "do produto"}</label><input id="nome" name="nome" required maxlength="120"></div>
               <div class="field"><label for="valor">Preço</label><input id="valor" name="valor" required placeholder="89,99" maxlength="40"></div>
               <div class="field field-full"><label for="descricao">Descrição</label><textarea id="descricao" name="descricao" required maxlength="2500"></textarea></div>
-              <div class="field field-full"><label for="link">Link de compra</label><input id="link" name="link" type="url" required placeholder="https://..."></div>
-              <div class="field"><label for="imagem">URL da imagem</label><input id="imagem" name="imagem" type="url" placeholder="https://..."></div>
-              <div class="field"><label for="imagem-arquivo">Ou enviar nova imagem</label><input id="imagem-arquivo" name="imagemArquivo" type="file" accept="image/jpeg,image/png,image/webp,image/avif"></div>
+              <div class="field field-full"><label for="link">Link de compra</label><input id="link" name="link" required inputmode="url" placeholder="https://… ou /página/"></div>
+              <div class="field"><label for="imagem">URL da imagem</label><input id="imagem" name="imagem" required inputmode="url" placeholder="https://… ou /img/imagem.png"></div>
               <div class="field"><label for="ordem">Ordem de exibição</label><input id="ordem" name="ordem" type="number" min="0" step="1" placeholder="10"></div>
               <label class="check-row"><input id="promocao" name="promocao" type="checkbox"> Destacar como promoção</label>
             </div>
             <div class="form-actions">
               <button class="button button-primary" id="save-button" type="submit">${addItem}</button>
-              <button class="button button-secondary" id="cancel-button" type="button" hidden>Cancelar edição</button>
+              <button class="button button-secondary" id="cancel-button" type="button">Cancelar</button>
             </div>
             <p id="form-status" class="status-message" aria-live="polite"></p>
           </form>
-        </section>
+        </dialog>
+        <p id="catalog-status" class="status-message" role="status"></p>
 
         <section class="admin-grid" aria-labelledby="products-title">
           <div class="toolbar">
             <h2 id="products-title">${itemPlural} cadastrad${catalog.itemLabel === "matriz" ? "as" : "os"}</h2>
-            <span class="count" id="contador">Carregando…</span>
+            <div class="mb-editor-toolbar"><span class="count" id="contador">Carregando…</span><button class="button button-secondary mb-editor-add" id="add-item" type="button" aria-haspopup="dialog" aria-controls="editor-dialog"><span aria-hidden="true">+</span> ${addItem}</button></div>
           </div>
           <div class="product-grid" id="lista-produtos"><div class="state"><div class="spinner"></div>Carregando ${itemPlural.toLowerCase()}…</div></div>
         </section>
@@ -84,6 +86,10 @@ if (!category) {
   const cancelButton = document.querySelector("#cancel-button");
   const list = document.querySelector("#lista-produtos");
   const counter = document.querySelector("#contador");
+  const pageStatus = document.querySelector("#catalog-status");
+  const addButton = document.querySelector("#add-item");
+  const modal = editorDialog(document.querySelector("#editor-dialog"), () => saving);
+  addButton.onclick = () => { resetForm(); modal.open(); };
 
   function setStatus(element, message, type = "") {
     element.textContent = message;
@@ -91,11 +97,12 @@ if (!category) {
   }
 
   function resetForm() {
+    editRequest++;
     editingId = null;
+    saveButton.disabled = false;
     productForm.reset();
     formTitle.textContent = addItem;
     saveButton.textContent = addItem;
-    cancelButton.hidden = true;
     setStatus(formStatus, "");
   }
 
@@ -131,6 +138,7 @@ if (!category) {
     edit.className = "button button-primary";
     edit.type = "button";
     edit.textContent = "Editar";
+    edit.setAttribute("aria-haspopup", "dialog");
     edit.addEventListener("click", () => editProduct(product.id));
     const preview = document.createElement("a");
     preview.className = "button button-secondary";
@@ -171,23 +179,35 @@ if (!category) {
   }
 
   async function editProduct(id) {
-    setStatus(formStatus, `Carregando ${catalog.itemLabel}…`);
-    const snapshot = await getDoc(doc(db, category, id));
-    if (!snapshot.exists()) return setStatus(formStatus, `${itemTitle} não encontrad${catalog.itemLabel === "matriz" ? "a" : "o"}.`, "error");
-    const product = snapshot.data();
-    editingId = id;
-    productForm.nome.value = product.nome || "";
-    productForm.valor.value = product.valor || "";
-    productForm.descricao.value = product.descricao || "";
-    productForm.link.value = product.link || "";
-    productForm.imagem.value = product.imagem || "";
-    productForm.ordem.value = product.ordem ?? "";
-    productForm.promocao.checked = Boolean(product.promocao);
-    formTitle.textContent = `Editar: ${product.nome || catalog.itemLabel}`;
-    saveButton.textContent = "Salvar alterações";
-    cancelButton.hidden = false;
-    setStatus(formStatus, `As alterações serão refletidas imediatamente na lista e na página ${catalog.itemLabel === "matriz" ? "da matriz" : "do produto"}.`, "success");
-    document.querySelector(".panel").scrollIntoView({ behavior: "smooth", block: "start" });
+    if (modal.isOpen()) return;
+    resetForm();
+    formTitle.textContent = "Carregando…";
+    saveButton.disabled = true;
+    modal.open();
+    const request = ++editRequest;
+    try {
+      const snapshot = await getDoc(doc(db, category, id));
+      if (request !== editRequest || !modal.isOpen()) return;
+      if (!snapshot.exists()) throw new Error("Cadastro não encontrado.");
+      const product = snapshot.data();
+      editingId = id;
+      productForm.nome.value = product.nome || "";
+      productForm.valor.value = product.valor || "";
+      productForm.descricao.value = product.descricao || "";
+      productForm.link.value = product.link || "";
+      productForm.imagem.value = product.imagem || "";
+      productForm.ordem.value = product.ordem ?? "";
+      productForm.promocao.checked = Boolean(product.promocao);
+      formTitle.textContent = `Editar: ${product.nome || catalog.itemLabel}`;
+      saveButton.textContent = "Salvar alterações";
+      setStatus(formStatus, "");
+      saveButton.disabled = false;
+      productForm.nome.focus();
+    } catch (error) {
+      if (request !== editRequest || !modal.isOpen()) return;
+      setStatus(formStatus, "Não foi possível abrir este cadastro. Feche e tente novamente.", "error");
+      cancelButton.focus();
+    }
   }
 
   async function deleteProduct(id, name) {
@@ -204,24 +224,19 @@ if (!category) {
 
   productForm.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (saveButton.disabled || !modal.isOpen()) return;
+    saving = true;
     saveButton.disabled = true;
+    cancelButton.disabled = true;
     setStatus(formStatus, "Salvando…");
     try {
-      let imageUrl = productForm.imagem.value.trim();
-      const file = productForm.imagemArquivo.files[0];
-      if (file) {
-        if (file.size > 5 * 1024 * 1024) throw new Error("A imagem deve ter no máximo 5 MB.");
-        const safeName = file.name.replace(/[^a-z0-9._-]+/gi, "-").toLowerCase();
-        const imageRef = ref(storage, `produtos/${category}/${Date.now()}-${safeName}`);
-        const upload = await uploadBytes(imageRef, file, { contentType: file.type });
-        imageUrl = await getDownloadURL(upload.ref);
-      }
-      if (!imageUrl) throw new Error("Informe uma URL ou selecione uma imagem.");
+      const imageUrl = catalogUrlInput(productForm.imagem.value, "imagem");
+      const purchaseUrl = catalogUrlInput(productForm.link.value, "link de compra");
       const data = {
         nome: productForm.nome.value.trim(),
         descricao: productForm.descricao.value.trim(),
         valor: productForm.valor.value.trim(),
-        link: productForm.link.value.trim(),
+        link: purchaseUrl,
         imagem: imageUrl,
         promocao: productForm.promocao.checked,
         ordem: Number(productForm.ordem.value) || 0,
@@ -232,18 +247,24 @@ if (!category) {
       } else {
         await addDoc(collection(db, category), { ...data, criadoEm: serverTimestamp() });
       }
+      modal.close();
       resetForm();
-      setStatus(formStatus, `${itemTitle} salv${catalog.itemLabel === "matriz" ? "a" : "o"}. A página pública já está atualizada.`, "success");
-      await loadProducts();
+      setStatus(pageStatus, `${itemTitle} salv${catalog.itemLabel === "matriz" ? "a" : "o"}.`, "success");
+      try { await loadProducts(); }
+      catch { setStatus(pageStatus, "Cadastro salvo. Recarregue para atualizar a lista."); }
+      addButton.focus();
     } catch (error) {
       console.error(error);
       setStatus(formStatus, error.message || `Não foi possível salvar ${catalog.itemLabel === "matriz" ? "a matriz" : "o produto"}.`, "error");
     } finally {
+      saving = false;
       saveButton.disabled = false;
+      cancelButton.disabled = false;
     }
   });
 
-  cancelButton.addEventListener("click", resetForm);
+  cancelButton.onclick = modal.dismiss;
+  modal.onDismiss = resetForm;
   document.querySelector("#logout").addEventListener("click", async () => {
     await Promise.all([signOut(auth), signOut(primaryAuth)]);
     window.location.replace("/admin/login.html");

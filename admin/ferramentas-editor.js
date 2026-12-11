@@ -1,3 +1,4 @@
+import {editorDialog } from "/admin/editor-dialog.js?v=1";
 import {detailPath} from '/img/catalog-detail-url.js?v=1';
 import {getAuth,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/11.9.1/firebase-auth.js';
 import {getPrimaryAdminApp,setupMenu} from '/software/assets/firebase.js?v=ferramentas-editor-1';
@@ -6,6 +7,10 @@ const $=id=>document.getElementById(id);
 const auth=getAuth(toolsApp()), mainAuth=getAuth(getPrimaryAdminApp());
 const editor=$('tools-editor'), form=$('tool-form'), save=$('tools-save'), cancel=$('tools-cancel'), status=$('save-status');
 let items=[],editing=null,canWrite=false,epoch=0;
+const modal=editorDialog($("editor-dialog"),()=>save.disabled);
+const add=$("editor-add"), notice=$("editor-notice");
+add.onclick=()=>{begin(null);say("");modal.open();};
+modal.onDismiss=()=>{begin(null);say("");};
 setupMenu();
 $('tools-logout').addEventListener('click',async event=>{
  const button=event.currentTarget;
@@ -27,8 +32,7 @@ function begin(product){
  for(const key of fields)form.elements[key].value=product?.[key]??(key==='ordem'?nextOrder():'');
  form.elements.oculta.checked=product?.oculta===true;
  $('form-title').textContent=editing?'Editar ferramenta':'Nova ferramenta';
- cancel.hidden=!editing;
- if(editing)form.elements.nome.focus();
+
 }
 function list(){
  const children=items.map(p=>{
@@ -36,7 +40,8 @@ function list(){
   name.textContent=p.name;price.textContent=p.price+' · '+p.grupo+(p.oculta?' · Oculta no site':'');
   copy.append(name,price);
   const edit=document.createElement('button');edit.type='button';edit.className='button';edit.textContent='Editar';edit.setAttribute('aria-label','Editar '+p.name);
-  edit.addEventListener('click',()=>{begin(p);say('Editando '+p.name);});
+  edit.setAttribute('aria-haspopup','dialog');
+  edit.addEventListener('click',()=>{if(!canWrite||save.disabled)return;begin(p);say('');modal.open();});
   const open=document.createElement('a');open.textContent='Ver página';open.href=detailPath('ferramentas',p.id);open.target='_blank';open.rel='noopener';
   const actions=document.createElement('span');actions.className='edit-actions';if(!p.oculta&&open.getAttribute('href'))actions.append(open);actions.append(edit);
   item.append(copy,actions);return item;
@@ -46,7 +51,7 @@ function list(){
 async function sync(){
  const version=++epoch;
  const account=auth.currentUser, main=mainAuth.currentUser;
- canWrite=false;editor.hidden=true;$('tools-auth').hidden=true;
+ canWrite=false;modal.close();editor.hidden=true;$('tools-auth').hidden=true;
  if(!account||!main||!account.email||account.email.toLowerCase()!==main.email?.toLowerCase()){
    $('tools-state').textContent='Entre no painel com sua conta de administrador para editar.';
    $('tools-auth').hidden=false;return;
@@ -65,18 +70,20 @@ async function sync(){
 let ready=0;
 const first=()=>{ready++;if(ready>=2)sync();};
 onAuthStateChanged(mainAuth,first);onAuthStateChanged(auth,first);
-cancel.addEventListener('click',()=>{begin(null);say('');});
+cancel.onclick=modal.dismiss;
 form.addEventListener('submit',async e=>{
- e.preventDefault();if(!canWrite||save.disabled)return;
- save.disabled=true;say('Salvando…');
+ e.preventDefault();if(!canWrite||save.disabled||!modal.isOpen())return;
+ save.disabled=true;cancel.disabled=true;say('Salvando…');
  const data=Object.fromEntries(new FormData(form)), current=editing;
  data.oculta=form.elements.oculta.checked;
  data.promocao=items.find(p=>p.id===current)?.promocao===true;
  try{
    await saveTool(current,data);
-   say(data.oculta?'Ferramenta salva e oculta do site.':'Ferramenta salva e visível no site.');
+   modal.close();
+   notice.textContent=data.oculta?'Ferramenta salva e oculta do site.':'Ferramenta salva e visível no site.';
    try{items=await loadTools({requireOnline:true,includeHidden:true});list();begin(null);}
-   catch{say('Ferramenta salva. Recarregue para atualizar a lista.');}
+   catch{notice.textContent='Ferramenta salva. Recarregue para atualizar a lista.';}
+   add.focus();
  }catch(e){say(e.code==='permission-denied'?'Sua conta não pode salvar no catálogo.':e.message,true);}
- finally{save.disabled=false;}
+ finally{save.disabled=false;cancel.disabled=false;}
 });
