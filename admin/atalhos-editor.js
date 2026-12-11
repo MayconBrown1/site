@@ -19,6 +19,7 @@ export function mountShortcuts(app,user){
  if(user?.uid!==ownerUid){loading.textContent='Atalhos privados da conta proprietária.';return;}
  const dialog=$('short-dialog'),form=$('short-form'),save=$('short-save'),note=$('short-modal-status'),search=$('searchInput'),result=$('admin-search-status');
  const {record,title,url,mode,hidden,position}=form.elements;
+ const remove=$('short-delete');
  let model=null,editing=null,stop=null,originalPosition='';
  const option=(value,text)=>{const o=el('option','',text);o.value=value;return o;};
  const tileClass='bg-blue-600 hover:bg-green-700 text-white font-semibold py-3 px-3 rounded-lg shadow short-tile';
@@ -39,6 +40,7 @@ export function mountShortcuts(app,user){
    editing={kind,category};form.reset();note.textContent='';
    $('short-record-wrap').hidden=$('short-hidden-wrap').hidden=!isEdit;
    if(position)$('short-position-wrap').hidden=!isEdit;
+   if(remove)remove.hidden=!isEdit;
    $('short-url-wrap').hidden=$('short-mode-wrap').hidden=!isLink;
    url.required=isLink;title.maxLength=isLink?220:150;
    $('short-modal-title').textContent=kind==='cat-add'?'Nova categoria':kind==='cat-edit'?'Editar categoria':isEdit?'Editar atalhos · '+category.title:'Novo atalho · '+category.title;
@@ -52,7 +54,28 @@ export function mountShortcuts(app,user){
    dialog.showModal();(isEdit?record:title).focus();
  }
  record.addEventListener('change',loadSelected);
- $('short-cancel').addEventListener('click',()=>dialog.close());
+ $('short-cancel').addEventListener('click',()=>{if(!save.disabled)dialog.close();});
+ dialog.addEventListener('cancel',e=>{if(save.disabled)e.preventDefault();});
+ remove?.addEventListener('click',async ()=>{
+   if(editing?.kind!=='link-edit'||save.disabled)return;
+   const category=editing.category.id;
+   const selected=model.links.find(x=>x.id===record.value&&x.category===category);
+   if(!selected){note.textContent='Atalho não encontrado.';return;}
+   if(!window.confirm('Excluir permanentemente o atalho “'+selected.title+'”? Esta ação não pode ser desfeita.'))return;
+   const chosen=selected.id, chosenTitle=selected.title;
+   save.disabled=remove.disabled=true;
+   note.textContent='Excluindo atalho…';
+   try{
+     model=await changeShortcuts(app,user,c=>{
+       const index=c.links.findIndex(x=>x.id===chosen&&x.category===category&&x.title===chosenTitle);
+       if(index<0)throw Error('O atalho foi alterado ou excluído. Reabra o editor e tente novamente.');
+       c.links.splice(index,1);
+       return c;
+     });
+     draw();dialog.close();toast.textContent='Atalho excluído.';
+   }catch(err){note.textContent=err.message||'Não foi possível excluir o atalho.';}
+   finally{save.disabled=remove.disabled=false;}
+ });
  addCategory.addEventListener('click',()=>openEditor('cat-add'));
  function tile(x){
    const e=x.mode==='open'?el('a',tileClass,x.title):button(x.title,tileClass,async ()=>{
@@ -94,7 +117,7 @@ export function mountShortcuts(app,user){
  search.addEventListener('input',filter);search.addEventListener('search',filter);
  form.addEventListener('submit',async e=>{
    e.preventDefault();if(!editing||save.disabled)return;
-   save.disabled=true;note.textContent='Salvando no Firebase…';
+   save.disabled=true;if(remove)remove.disabled=true;note.textContent='Salvando no Firebase…';
    const {kind,category}=editing,label=title.value.trim(),value=url.value.trim(),action=mode.value,chosen=record.value,hide=hidden.checked,afterId=position?.value,hasMoved=Boolean(position)&&afterId!==originalPosition,newId=crypto.randomUUID();
    try{
      let change;
@@ -122,7 +145,7 @@ export function mountShortcuts(app,user){
      });
      draw();dialog.close();toast.textContent=hide?'Atalho oculto. Para restaurar, abra Editar atalhos.':'Alterações salvas no Firebase.';
    }catch(err){note.textContent=err.message||'Não foi possível salvar.';}
-   finally{save.disabled=false;}
+   finally{save.disabled=false;if(remove)remove.disabled=false;}
  });
  function connect(){
    stop?.();retry.hidden=true;loading.hidden=false;loading.textContent='Carregando atalhos do Firebase…';
