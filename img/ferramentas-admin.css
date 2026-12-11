@@ -1,2 +1,13 @@
 .admin-tools{padding-bottom:64px}.admin-tools [hidden]{display:none!important}#tools-editor{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);gap:16px;margin-top:20px}.edit-box{padding:20px;border:1px solid #c9e1d2;border-radius:18px;background:#fffdf8;min-width:0}.edit-box h2{margin:0 0 10px}.edit-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}.edit-box label{display:grid;gap:4px;font-weight:650;margin-bottom:10px}.edit-box input,.edit-box textarea{box-sizing:border-box;width:100%;min-width:0;border:1px solid #a9c2b5;border-radius:9px;padding:10px;font:inherit;color:#142c21;background:#fff}.edit-box button,.edit-box input,.edit-box textarea{min-height:44px}.edit-actions{display:flex;gap:8px;flex-wrap:wrap}.edit-actions button,.edit-box li button{cursor:pointer}.edit-box ul{list-style:none;padding:0}.edit-box li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #dce9e0;overflow-wrap:anywhere}.edit-box small{display:block;color:#395f49}#save-status[data-error="true"]{color:#a12229}@media(max-width:700px){#tools-editor{grid-template-columns:1fr}}
 .site-header #tools-logout{justify-content:flex-start;width:100%;text-align:left}
+/* Same rendered proportions as the Matrizes/Softwares admin header. */
+#tools-admin-header .nav-row{width:100%;max-width:none;margin-inline:auto;padding:16px;min-height:0;gap:0}
+#tools-admin-header .brand{min-width:0}
+#tools-admin-header .brand img{display:block;width:auto;height:40px;max-width:100%;object-fit:contain}
+#tools-admin-header .menu-button{flex:none}
+#tools-admin-header .menu-button svg{display:block;flex:none;width:24px;height:24px}
+@media(min-width:640px){#tools-admin-header .nav-row{max-width:640px}}
+@media(min-width:768px){#tools-admin-header .nav-row{max-width:768px}}
+@media(min-width:1024px){#tools-admin-header .nav-row{max-width:1024px}}
+@media(min-width:1280px){#tools-admin-header .nav-row{max-width:1280px}}
+@media(min-width:1536px){#tools-admin-header .nav-row{max-width:1536px}}
