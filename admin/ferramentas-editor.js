@@ -1,0 +1,65 @@
+import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.9.1/firebase-auth.js';
+import {getPrimaryAdminApp} from '/software/assets/firebase.js?v=ferramentas-editor-1';
+import {toolsApp,loadTools,saveTool} from '/ferramentas/catalog-data.js?v=editor-1';
+const $=id=>document.getElementById(id);
+const auth=getAuth(toolsApp()), mainAuth=getAuth(getPrimaryAdminApp());
+const editor=$('tools-editor'), form=$('tool-form'), save=$('tools-save'), cancel=$('tools-cancel'), status=$('save-status');
+let items=[],editing=null,canWrite=false,epoch=0;
+const fields=['nome','grupo','valor','descricao','link','imagem','ordem'];
+function say(message,error=false){status.textContent=message;status.dataset.error=String(error);}
+function nextOrder(){return Math.min(10000, Math.max(0,...items.map(item=>item.ordem))+10);}
+function begin(product){
+ editing=product?.id??null;
+ form.reset();
+ for(const key of fields)form.elements[key].value=product?.[key]??(key==='ordem'?nextOrder():'');
+ $('form-title').textContent=editing?'Editar ferramenta':'Nova ferramenta';
+ cancel.hidden=!editing;
+ if(editing)form.elements.nome.focus();
+}
+function list(){
+ const children=items.map(p=>{
+  const item=document.createElement('li'), copy=document.createElement('span'), name=document.createElement('strong'), price=document.createElement('small');
+  name.textContent=p.name;price.textContent=p.price+' · '+p.grupo;
+  copy.append(name,price);
+  const edit=document.createElement('button');edit.type='button';edit.className='button';edit.textContent='Editar';edit.setAttribute('aria-label','Editar '+p.name);
+  edit.addEventListener('click',()=>{begin(p);say('Editando '+p.name);});
+  item.append(copy,edit);return item;
+ });
+ $('tools-list').replaceChildren(...children);
+}
+async function sync(){
+ const version=++epoch;
+ const account=auth.currentUser, main=mainAuth.currentUser;
+ canWrite=false;editor.hidden=true;$('tools-auth').hidden=true;
+ if(!account||!main||!account.email||account.email.toLowerCase()!==main.email?.toLowerCase()){
+   $('tools-state').textContent='Entre no painel com sua conta de administrador para editar.';
+   $('tools-auth').hidden=false;return;
+ }
+ if(account.uid!=='Xx4xNvOm83cStIaDlRVo5e1wtXt1'){
+   $('tools-state').textContent='Esta conta não tem permissão para editar Ferramentas.';return;
+ }
+ $('tools-state').textContent='Carregando catálogo…';
+ try{
+   const all=await loadTools({requireOnline:true});
+   if(version!==epoch)return;
+   items=all;canWrite=true;editor.hidden=false;$('tools-state').textContent='';
+   list();begin(null);
+ }catch(e){if(version===epoch)$('tools-state').textContent='Não consegui carregar o catálogo do Firebase. Tente recarregar a página.';}
+}
+let ready=0;
+const first=()=>{ready++;if(ready>=2)sync();};
+onAuthStateChanged(mainAuth,first);onAuthStateChanged(auth,first);
+cancel.addEventListener('click',()=>{begin(null);say('');});
+form.addEventListener('submit',async e=>{
+ e.preventDefault();if(!canWrite||save.disabled)return;
+ save.disabled=true;say('Salvando…');
+ const data=Object.fromEntries(new FormData(form)), current=editing;
+ data.promocao=items.find(p=>p.id===current)?.promocao===true;
+ try{
+   await saveTool(current,data);
+   say('Ferramenta salva no catálogo.');
+   try{items=await loadTools({requireOnline:true});list();begin(null);}
+   catch{say('Ferramenta salva. Recarregue para atualizar a lista.');}
+ }catch(e){say(e.code==='permission-denied'?'Sua conta não pode salvar no catálogo.':e.message,true);}
+ finally{save.disabled=false;}
+});

@@ -31,7 +31,7 @@ const originURL = (raw, base = location.origin) => {
   if (typeof raw !== 'string' || !raw.trim()) return '';
   try {
     const url = new URL(raw, base);
-    return url.origin === location.origin && /^https?:$/.test(url.protocol) ? url.href : '';
+    return !url.username && !url.password && (url.origin === location.origin || (url.protocol === 'https:' && url.host === 'pay.cakto.com.br')) ? url.href : '';
   } catch { return ''; }
 };
 function imageURL(raw) {
@@ -116,12 +116,8 @@ async function getService() {
 }
 
 async function getTools() {
-  const response = await fetch('/ferramentas/produtos.json', {signal: AbortSignal.timeout(5000)});
-  if (!response.ok) return [];
-  const products = await response.json();
-  if (!Array.isArray(products)) return [];
-  return products.filter(p => originURL(p.href) && typeof p.name === 'string' && priceText(p.price))
-    .map(p => ({name: p.name, href: p.href, image: imageURL(p.image), price: priceText(p.price)}));
+  const {loadTools} = await import('/ferramentas/catalog-data.js?v=editor-1');
+  return (await loadTools()).map(p=>({name:p.name,price:p.price,image:p.image,href:p.href}));
 }
 
 function advanceGroup(stream, kind) {

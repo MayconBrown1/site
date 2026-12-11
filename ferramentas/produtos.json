@@ -3,48 +3,80 @@
     "name": "Gerador de Contrato de Aluguel",
     "price": "R$ 9,99",
     "href": "/contrato-aluguel/",
-    "image": "/img/ferramenta-contrato.svg"
+    "image": "/img/ferramenta-contrato.svg",
+    "id": "contrato",
+    "grupo": "Documentos",
+    "descricao": "Preencha os dados da locação e gere o documento em vez de começar do zero.",
+    "ordem": 10
   },
   {
     "name": "Gerador de Currículo",
     "price": "R$ 9,99",
     "href": "/curriculo/",
-    "image": "/img/curriculo.png"
+    "image": "/img/curriculo.png",
+    "id": "curriculo",
+    "grupo": "Documentos",
+    "descricao": "Organize sua formação e experiência e monte um currículo em PDF.",
+    "ordem": 20
   },
   {
     "name": "Correção do CorelDRAW",
     "price": "R$ 9,99",
     "href": "/correcao-corel/",
-    "image": "/img/ferramenta-corel.svg"
+    "image": "/img/ferramenta-corel.svg",
+    "id": "correcao-corel",
+    "grupo": "Suporte",
+    "descricao": "Confira os problemas de abertura e inicialização descritos na página da ferramenta.",
+    "ordem": 30
   },
   {
     "name": "Mockup de Camiseta",
     "price": "R$ 5,99",
     "href": "/mockup/camiseta-basica/",
-    "image": "/img/FRENTE0002.jpg"
+    "image": "/img/FRENTE0002.jpg",
+    "id": "mockup-camiseta",
+    "grupo": "Design",
+    "descricao": "Mostre sua estampa em um arquivo PSD editável com frente e verso.",
+    "ordem": 40
   },
   {
     "name": "Pack Canva 4.900+",
     "price": "R$ 5,99",
     "href": "/pack-canva/",
-    "image": "/img/pack-canva.png"
+    "image": "/img/pack-canva.png",
+    "id": "pack-canva",
+    "grupo": "Design",
+    "descricao": "Explore os modelos editáveis para criar peças no Canva.",
+    "ordem": 50
   },
   {
     "name": "Elvin Contour Black",
     "price": "R$ 5,00",
     "href": "/elvin-contour-black/",
-    "image": "/img/ferramenta-elvin.svg"
+    "image": "/img/ferramenta-elvin.svg",
+    "id": "elvin-contour",
+    "grupo": "Macro para CorelDRAW",
+    "descricao": "Acesse a macro de contorno para CorelDRAW e confira as informações de compatibilidade na página de venda.",
+    "ordem": 60
   },
   {
     "name": "Extensão Resposta Rápida",
     "price": "R$ 19,99",
     "href": "/resposta-rapida-extensao/",
-    "image": "/img/ferramenta-resposta.svg"
+    "image": "/img/ferramenta-resposta.svg",
+    "id": "resposta-rapida",
+    "grupo": "Produtividade",
+    "descricao": "Conheça a extensão que organiza respostas prontas para agilizar o atendimento.",
+    "ordem": 70
   },
   {
     "name": "Pack Premium com mais de 88 mil artes",
     "price": "R$ 9,99",
     "href": "/pack-artes-premium-coreldraw-2025.html",
-    "image": "/img/pack01.png"
+    "image": "/img/pack01.png",
+    "id": "pack-premium",
+    "grupo": "Design",
+    "descricao": "Confira as prévias de artes editáveis para cartão, cardápio, etiqueta e outros projetos.",
+    "ordem": 80
   }
 ]

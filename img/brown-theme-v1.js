@@ -46,7 +46,7 @@
   if (window.top !== window || document.querySelector('script[data-mb-product-spotlight]')) return;
   const spotlight = document.createElement('script');
   spotlight.type = 'module';
-  spotlight.src = '/img/product-spotlight.js?v=vitrine-3';
+  spotlight.src = '/img/product-spotlight.js?v=editor-1';
   spotlight.dataset.mbProductSpotlight = '';
   document.head.append(spotlight);
 })();
@@ -54,10 +54,11 @@
 
 /* Keep Ferramentas discoverable in both plain HTML and rebuilt catalog menus. */
 (() => {
-  const href = '/ferramentas/';
+
   const scan = () => {
     const path = location.pathname.toLowerCase();
     const admin = /(^|\/)(admin|painel)([/.\-]|$)|[-_]admin([/.\-]|$)/.test(path);
+    const href = admin ? '/admin/ferramentas.html' : '/ferramentas/';
     const roots = document.querySelectorAll('header nav,header #mobile-menu,header [data-nav-links],footer nav');
     for (const nav of roots) {
       const at = [...nav.querySelectorAll('a[href]')];
