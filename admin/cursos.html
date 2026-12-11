@@ -1,0 +1,62 @@
+<!doctype html><html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Cursos | Administrador Maycon Brown</title>
+<link rel="icon" href="/img/icone.png"><link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/software/assets/catalogo.css">
+<link rel="stylesheet" href="/img/brown-theme-v1.css">
+<link rel="stylesheet" href="/img/ferramentas-admin.css?v=menu-proporcao-3">
+<script defer src="/img/brown-theme-v1.js?v=editor-1"></script>
+</head><body data-mb-theme="catalog">
+<a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+<header class="site-header" id="tools-admin-header"><div class="container nav-row">
+  <a class="brand" href="/admin/" aria-label="Maycon Brown - início">
+    <img src="/img/logo-brown-preto.png" alt="Maycon Brown">
+  </a>
+  <button class="menu-button" type="button" data-menu-button aria-expanded="false" aria-controls="cursos-admin-menu" aria-label="Menu"><svg aria-hidden="true" focusable="false"
+          class="w-6 h-6"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M4 6h16M4 12h16M4 18h16"
+          ></path>
+        </svg></button>
+  <nav class="nav-links" data-nav-links id="cursos-admin-menu" aria-label="Navegação do administrador">
+    <a href="/admin/">Início</a>
+    <a href="/softwares-admin.html">Softwares</a>
+    <a href="/matrizes-admin.html">Matrizes</a>
+    <a href="/admin/ferramentas.html">Ferramentas</a>
+    <a href="/admin/cursos.html" aria-current="page">Cursos</a>
+    <a href="/painel-mensagens.html">Contato</a>
+    <button class="button button-danger" id="tools-logout" type="button">Sair</button>
+  </nav>
+</div></header>
+<main id="conteudo">
+  <section class="hero"><div class="container hero-inner">
+    <span class="eyebrow">Painel do administrador</span><h1>Cursos</h1>
+    <p>Cadastre, edite e publique cursos no site. Rascunhos só aparecem no painel.</p>
+  </div></section>
+  <section class="container content admin-tools" aria-label="Editar cursos">
+<p id="tools-state" role="status">Conferindo seu acesso…</p>
+<div id="tools-auth" hidden><a href="/admin/login.html?next=%2Fadmin%2Fcursos.html" class="button button-primary">Entrar no painel</a></div>
+<section id="tools-editor" hidden>
+ <div class="edit-box"><h2 id="form-title">Novo curso</h2>
+<form id="curso-form">
+<label>Nome do curso<input name="nome" required maxlength="120"></label>
+<div class="edit-cols"><label>Modalidade ou duração<input name="modalidade" maxlength="60" placeholder="Ex.: Online · 8 horas"></label><label>Preço<input name="preco" maxlength="40" placeholder="Ex.: R$ 99,90"></label></div>
+<label>Descrição<textarea name="descricao" rows="4" maxlength="2500" required></textarea></label>
+<label>Link de inscrição ou Página de venda<input name="link" maxlength="1500" required placeholder="https://… ou /meu-curso/"></label>
+<label>Imagem (opcional)<input name="imagem" maxlength="1500" placeholder="/img/curso.png ou https://…"></label>
+<div><input name="publicado" id="curso-publicado" type="checkbox" style="width:auto"> <label for="curso-publicado" style="display:inline">Mostrar no site</label></div>
+<div class="edit-actions"><button class="button button-primary" id="tools-save" type="submit">Salvar curso</button><button class="button" type="button" id="tools-cancel" hidden>Cancelar edição</button></div>
+</form><p id="save-status" role="status"></p></div>
+<div class="edit-box"><h2>Cursos cadastrados</h2><a href="/curso/" target="_blank" rel="noopener">Ver página pública</a><ul id="tools-list"></ul></div>
+</section></section></main>
+<script type="module" src="/admin/cursos-editor.js?v=1"></script></body></html>
