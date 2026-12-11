@@ -1,10 +1,22 @@
-import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.9.1/firebase-auth.js';
-import {getPrimaryAdminApp} from '/software/assets/firebase.js?v=ferramentas-editor-1';
+import {getAuth,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/11.9.1/firebase-auth.js';
+import {getPrimaryAdminApp,setupMenu} from '/software/assets/firebase.js?v=ferramentas-editor-1';
 import {toolsApp,loadTools,saveTool} from '/ferramentas/catalog-data.js?v=editor-1';
 const $=id=>document.getElementById(id);
 const auth=getAuth(toolsApp()), mainAuth=getAuth(getPrimaryAdminApp());
 const editor=$('tools-editor'), form=$('tool-form'), save=$('tools-save'), cancel=$('tools-cancel'), status=$('save-status');
 let items=[],editing=null,canWrite=false,epoch=0;
+setupMenu();
+$('tools-logout').addEventListener('click',async event=>{
+ const button=event.currentTarget;
+ button.disabled=true;
+ try{
+   await Promise.all([signOut(auth),signOut(mainAuth)]);
+   location.replace('/admin/login.html');
+ }catch{
+   $('tools-state').textContent='Não foi possível sair. Tente novamente.';
+   button.disabled=false;
+ }
+});
 const fields=['nome','grupo','valor','descricao','link','imagem','ordem'];
 function say(message,error=false){status.textContent=message;status.dataset.error=String(error);}
 function nextOrder(){return Math.min(10000, Math.max(0,...items.map(item=>item.ordem))+10);}
