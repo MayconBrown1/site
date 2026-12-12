@@ -7,13 +7,21 @@ import {addDoc,doc,updateDoc,onSnapshot,serverTimestamp} from "https://www.gstat
 const $=id=>document.getElementById(id), auth=getAuth(app), form=$("curso-form");
 const state=$("tools-state"), status=$("save-status"), list=$("tools-list");
 const editor=$("tools-editor"), submit=$("tools-save"), cancel=$("tools-cancel");
-let editing=null, stop, authorized=false;
+let editing=null, stop, authorized=false, wasMerchantSelected=false;
+const merchantBox=$('merchant-center-opt-in'), merchantHelp=$('merchant-center-help');
+function refreshMerchant(){
+ const visible=form.elements.publicado.checked;
+ merchantBox.disabled=!visible;
+ if(!visible)merchantBox.checked=false;
+ merchantHelp.textContent=visible?'Desmarcado por padrão. A seleção não publica nada enquanto a integração não estiver conectada.':'Cursos em rascunho ficam fora do Merchant Center.';
+}
+form.elements.publicado.addEventListener('change',refreshMerchant);
 const modal=editorDialog($("editor-dialog"),()=>submit.disabled);
 const add=$("editor-add"), notice=$("editor-notice");
 add.onclick=()=>{reset();modal.open();};
 modal.onDismiss=reset;
 function reset(){
-  editing=null; form.reset(); $("form-title").textContent="Novo curso"; status.textContent="";
+  editing=null; wasMerchantSelected=false; form.reset(); refreshMerchant(); $("form-title").textContent="Novo curso"; status.textContent="";
 }
 cancel.onclick=modal.dismiss;
 document.querySelector("[data-menu-button]").onclick=event=>{
@@ -44,6 +52,8 @@ onAuthStateChanged(auth,user=>{
         editing=item.id;
         for(const k of Object.keys(campos)) form.elements[k].value=item[k]??"";
         form.elements.publicado.checked=item.publicado===true;
+        wasMerchantSelected=item.merchantCenterOptIn===true;
+        merchantBox.checked=wasMerchantSelected;refreshMerchant();
         $("form-title").textContent="Editar curso"; status.textContent=""; modal.open();
       };
       const actions=document.createElement("span");actions.className="edit-actions";
@@ -58,9 +68,13 @@ form.onsubmit=async event=>{
   event.preventDefault();if(!authorized||submit.disabled||!modal.isOpen())return;
   const values=Object.fromEntries(new FormData(form));values.publicado=form.elements.publicado.checked;
   const id=editing;
+  refreshMerchant();
+  const merchantSelected=merchantBox.checked&&!merchantBox.disabled;
+  if(merchantSelected&&!wasMerchantSelected&&!confirm('Confirma que a oferta é elegível e que você tem direito de vender o curso e usar a imagem? A seleção não publica antes da conexão.'))return;
   submit.disabled=true;cancel.disabled=true;status.textContent="Salvando…";
   try{
     const item=normalizar(values), data={...item,atualizadoEm:serverTimestamp()};
+    if(merchantSelected||wasMerchantSelected)data.merchantCenterOptIn=merchantSelected;
     if(id)await updateDoc(doc(cursos,id),data);else await addDoc(cursos,data);
     modal.close();reset();notice.textContent=item.publicado?"Curso salvo e publicado no site.":"Curso salvo como rascunho.";add.focus();
   }catch(e){status.textContent=e.code?"Não foi possível salvar no Firebase. Confira sua conexão e tente novamente.":e.message;}
