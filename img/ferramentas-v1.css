@@ -9,5 +9,6 @@
 .tools-grid .tool-summary{font-size:.9rem;line-height:1.4;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .tools-grid .tool-actions .button{padding-inline:12px}
 @media(min-width:640px){.tools-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(min-width:1280px){.tools-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1280px) and (pointer:fine),(min-width:1440px){.tools-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1700px){.tools-grid{--max:1480px;grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:479px){.tools-grid .tool-actions{gap:6px}.tools-grid .tool-actions .button{width:100%}}
