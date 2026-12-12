@@ -109,6 +109,15 @@
         0%, 100% { opacity: 1; }
         50% { opacity: .35; }
       }
+#cursos-lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,2vw,20px)}
+#cursos-lista .status-card{min-width:0;overflow-wrap:anywhere}
+#cursos-lista .curso-card-body{padding:clamp(10px,2vw,20px)}
+#cursos-lista .curso-card-body h2{font-size:clamp(1rem,1.7vw,1.25rem);line-height:1.25}
+#cursos-lista .curso-resumo{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#cursos-lista .btn-primary{padding-inline:10px;text-align:center;max-width:100%}
+@media(min-width:640px){#cursos-lista{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1280px) and (pointer:fine),(min-width:1440px){#cursos-lista{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1700px){#cursos-lista{grid-template-columns:repeat(5,minmax(0,1fr))}}
     </style>
     <link rel="stylesheet" href="/img/brown-theme-v1.css">
   <script defer src="/img/brown-theme-v1.js?v=spot-vis1"></script>
@@ -152,9 +161,9 @@
     <main class="container mx-auto px-4 py-12 md:py-16" style="min-height:50vh">
 <h1 class="font-display text-3xl md:text-4xl font-bold mb-4">Cursos</h1>
 <p id="cursos-status" class="mb-6" role="status">Carregando os cursos…</p>
-<div id="cursos-lista" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+<div id="cursos-lista"></div>
 </main>
-<script type="module" src="/curso/catalogo.js?v=produto-1"></script>
+<script type="module" src="/curso/catalogo.js?v=grade-3"></script>
 
     <!--
     Conteúdo original (Cardápios Digitais) preservado para referência futura:
