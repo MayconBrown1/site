@@ -3,9 +3,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="PDV Pro: vendas, estoque, caixa, financeiro, clientes, orçamentos, catálogo digital, equipe e relatórios por R$ 19,99 por mês.">
+    <meta name="description" content="Teste o PDV Pro por 5 dias grátis, sem cartão. Organize vendas, estoque, caixa, fiado, orçamentos e catálogo no celular ou no computador.">
     <meta name="theme-color" content="#071a25">
-    <title>PDV Pro — Seu negócio organizado por R$ 19,99/mês</title>
+    <title>PDV Pro | Teste grátis por 5 dias</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <script type="application/ld+json">
     {
@@ -218,8 +218,21 @@
         .modal-body li::before { content: "✓"; position: absolute; left: 14px; color: var(--teal-dark); font-weight: 900; }
         .modal-outcome { margin-top: 24px; border-left: 4px solid var(--gold); border-radius: 0 13px 13px 0; padding: 14px 16px; background: #fff8dd; color: #5f4913; font-size: 14px; font-weight: 800; }
 
+        .top-nav .top-login { white-space: nowrap; }
+        .checkout-box .button + .button { margin-top: 12px; }
+        .practical { background: #e8f4f1; }
+        .practical-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
+        .practical-grid article { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 20px; }
+        .practical-grid h3 { margin-bottom: 12px; font-size: 20px; line-height: 1.25; }
+        .practical-grid p { margin: 12px 0 0; color: var(--muted); font-size: 14px; }
+        .preview-mini { padding: 13px; border: 1px solid var(--line); border-radius: 14px; background: #f7faf9; color: var(--ink); font-size: 13px; }
+        .preview-mini small { display: block; margin-bottom: 8px; color: var(--teal-dark); font-weight: 800; }
+        .preview-mini > div { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; column-gap: 6px; row-gap: 2px; padding-block: 4px; }
+        .mini-pill { background: #dbf5ed; color: #08786d; border-radius: 99px; padding: 2px 7px; }
+        .mini-pill.pending { background: #fff1c6; color: #674700; }
         @media (max-width: 900px) {
-            .top-nav > a:not(.button) { display: none; }
+            .top-nav > a:not(.button):not(.top-login) { display: none; }
+            .practical-grid { grid-template-columns: 1fr; }
             .hero-grid, .price-card, .faq-wrap { grid-template-columns: 1fr; }
             .hero-grid { min-height: auto; padding-top: 66px; }
             .product-window { max-width: 660px; margin-inline: auto; }
@@ -234,6 +247,8 @@
         @media (max-width: 620px) {
             .container { width: min(100% - 22px, 1160px); }
             .topbar-inner { min-height: 62px; }
+            .top-nav { gap: 10px; }
+            .top-nav .top-login { font-size: 12px !important; }
             .brand small { display: none; }
             .topbar .button { min-height: 40px; padding: 8px 12px; font-size: 12px; }
             .hero-grid { gap: 38px; padding-block: 56px 72px; }
@@ -275,7 +290,8 @@
                 <a href="#recursos">Recursos</a>
                 <a href="#como-funciona">Como funciona</a>
                 <a href="#preco">Preço</a>
-                <a class="button" href="https://pdvpro.mayconbrown.com.br/">Começar agora</a>
+                <a class="top-login" href="https://pdvpro.mayconbrown.com.br/login">Entrar</a>
+                <a class="button" href="https://pdvpro.mayconbrown.com.br/cadastro">Testar grátis</a>
             </nav>
         </div>
     </header>
@@ -284,19 +300,19 @@
         <section class="hero" id="inicio">
             <div class="container hero-grid">
                 <div>
-                    <p class="eyebrow">Um sistema para a rotina inteira</p>
-                    <h1>Menos improviso. Mais controle para vender.</h1>
-                    <p class="hero-lead">O <strong>PDV Pro</strong> reúne vendas, estoque, caixa, financeiro, clientes, orçamentos, catálogo digital, equipe e relatórios em um só lugar — no computador ou no celular.</p>
-                    <div class="price-inline"><strong>R$ 19,99</strong><span>por mês</span></div>
+                    <p class="eyebrow">5 dias grátis · sem cartão</p>
+                    <h1>Venda no balcão. Saiba o que tem no estoque.</h1>
+                    <p class="hero-lead">Com o <strong>PDV Pro</strong>, você registra a venda, baixa o estoque e confere o caixa no mesmo lugar. Use no computador ou no celular e teste com a rotina real da sua loja.</p>
+                    
                     <div class="hero-actions">
-                        <a class="button large" href="https://pdvpro.mayconbrown.com.br/">Criar cadastro e assinar <span aria-hidden="true">→</span></a>
+                        <a class="button large" href="https://pdvpro.mayconbrown.com.br/cadastro">Começar meus 5 dias grátis <span aria-hidden="true">→</span></a>
                         <a class="button secondary large" href="#recursos">Ver o que está incluído</a>
                     </div>
-                    <p class="purchase-note">O botão abre a tela de acesso do PDV Pro. Se ainda não tiver conta, escolha “Solicitar acesso / Assinar agora”, crie seu cadastro e siga para o pagamento.</p>
+                    <p class="purchase-note">Acesso imediato para novas contas. No fim do teste, você só paga se escolher assinar.</p>
                 </div>
 
                 <div class="product-window" aria-label="Ilustração do painel do PDV Pro">
-                    <div class="window-bar"><span class="dots"><i></i><i></i><i></i></span><span>Painel do negócio</span></div>
+                    <div class="window-bar"><span class="dots"><i></i><i></i><i></i></span><span>Exemplo ilustrativo · dados fictícios</span></div>
                     <div class="dashboard">
                         <div class="dash-head"><strong>Visão rápida de hoje</strong><span class="status">Sincronizado</span></div>
                         <div class="dash-stats">
@@ -327,7 +343,7 @@
                 <div class="proof-item"><b>Venda no balcão</b><span>Dinheiro, PIX, cartão, fiado ou pagamento dividido.</span></div>
                 <div class="proof-item"><b>Catálogo da loja</b><span>Link público, WhatsApp, horários e instalação no celular.</span></div>
                 <div class="proof-item"><b>Equipe organizada</b><span>Operador, gerente, vendedor e comissão por período.</span></div>
-                <div class="proof-item"><b>Mesmo sem internet</b><span>Continue trabalhando e sincronize quando a conexão voltar.</span></div>
+                <div class="proof-item"><b>Mesmo sem internet</b><span>Prepare o aparelho com internet. Depois, registre vendas offline e sincronize ao reconectar.</span></div>
             </div>
         </div>
 
@@ -335,7 +351,7 @@
             <div class="container">
                 <div class="section-head">
                     <div><p class="kicker">Explore pela sua necessidade</p><h2>Qual problema você quer resolver primeiro?</h2></div>
-                    <p>A tela continua simples. Clique apenas no assunto que importa para você e veja, em um pop-up, tudo o que o PDV Pro oferece naquela área.</p>
+                    <p>Escolha o que mais toma tempo na sua loja. Abra um recurso para ver como ele funciona e o que vale testar primeiro.</p>
                 </div>
                 <div class="feature-grid">
                     <button class="feature-card" type="button" data-feature="vendas"><span class="feature-icon">🛒</span><h3>Vender com mais agilidade</h3><p>Encontre itens, receba de várias formas e entregue um comprovante claro.</p><span>Ver tudo sobre vendas</span></button>
@@ -354,17 +370,43 @@
             </div>
         </section>
 
+        <section class="practical" aria-labelledby="demo-titulo">
+            <div class="container">
+                <div class="section-head">
+                    <div><p class="kicker">Na prática</p><h2 id="demo-titulo">Três situações reais de balcão.</h2></div>
+                    <p>Exemplos ilustrativos com dados fictícios. As telas do PDV podem variar conforme o aparelho e o tema.</p>
+                </div>
+                <div class="practical-grid">
+                    <article>
+                        <h3>O cliente quer saber se tem a peça</h3>
+                        <div class="preview-mini" aria-label="Exemplo de catálogo"><small>Catálogo · Oficina Exemplo</small><div><b>Filtro de óleo</b><span class="mini-pill">Disponível</span></div><div><span>R$ 29,90</span><span>Chamar no WhatsApp ↗</span></div></div>
+                        <p>Compartilhe seu catálogo. O cliente consulta os itens publicados e fala com você no WhatsApp, sem ver custos ou dados internos.</p>
+                    </article>
+                    <article>
+                        <h3>A internet caiu na hora da venda</h3>
+                        <div class="preview-mini" aria-label="Exemplo de venda salva no aparelho"><small>Caixa · Aparelho preparado</small><div><b>Venda registrada</b><span class="mini-pill pending">Offline</span></div><div><span>1 venda pendente</span><span>R$ 42,00</span></div></div>
+                        <p>Depois de preparar o aparelho online, você pode vender sem conexão. Ao voltar a internet, confira o indicador de sincronização.</p>
+                    </article>
+                    <article>
+                        <h3>A gráfica vai receber em duas etapas</h3>
+                        <div class="preview-mini" aria-label="Exemplo de orçamento em duas etapas"><small>Orçamento · Faixa personalizada</small><div><b>Entrada por Pix</b><span>R$ 40,00</span></div><div><b>Saldo na entrega</b><span>R$ 60,00</span></div></div>
+                        <p>Envie o PDF com a entrada e o saldo separados. Um orçamento ainda não aprovado não movimenta estoque nem caixa.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
         <section class="journey" id="como-funciona">
             <div class="container">
                 <div class="section-head">
-                    <div><p class="kicker">Da configuração à gestão</p><h2>Um fluxo simples para a rotina real.</h2></div>
-                    <p>O sistema conecta as áreas que normalmente ficam espalhadas em cadernos, planilhas, mensagens e aplicativos diferentes.</p>
+                    <div><p class="kicker">Do cadastro à assinatura</p><h2>Como funcionam os 5 dias grátis?</h2></div>
+                    <p>Você testa com seus próprios produtos e vê o tempo restante no topo do PDV. A assinatura é opcional.</p>
                 </div>
                 <div class="steps">
-                    <article class="step"><h3>Cadastre</h3><p>Produtos, serviços, clientes, dados da empresa, PIX, equipe e vendedor.</p></article>
-                    <article class="step"><h3>Venda</h3><p>Busque o item, escolha cliente, vendedor, desconto e forma de pagamento.</p></article>
-                    <article class="step"><h3>Atualize automaticamente</h3><p>A venda alimenta estoque, caixa, histórico do cliente e relatórios.</p></article>
-                    <article class="step"><h3>Acompanhe</h3><p>Consulte resultados, financeiro, fechamentos, comissões e itens em falta.</p></article>
+                    <article class="step"><h3>Crie sua conta</h3><p>Cadastre seu e-mail e uma senha. Os 5 dias começam no cadastro, sem cartão.</p></article>
+                    <article class="step"><h3>Coloque o PDV à prova</h3><p>Cadastre itens, registre uma venda e confira o caixa. A barra no topo mostra o tempo restante.</p></article>
+                    <article class="step"><h3>Decida se quer assinar</h3><p>Quando o teste terminar, o PDV volta à tela de login com o botão da Cakto. Não há cobrança automática.</p></article>
+                    <article class="step"><h3>Volte à mesma conta</h3><p>Assine com o mesmo e-mail. Após a aprovação manual, entre de novo: seus dados salvos continuam lá.</p></article>
                 </div>
             </div>
         </section>
@@ -374,8 +416,8 @@
                 <div class="price-card">
                     <div class="price-copy">
                         <p class="eyebrow">Preço direto e transparente</p>
-                        <h2>Organize a operação inteira por menos de um real por dia.</h2>
-                        <p>Uma mensalidade para usar os recursos do PDV Pro e concentrar a rotina do negócio em um único sistema.</p>
+                        <h2>Teste grátis. Assine só se fizer sentido para sua loja.</h2>
+                        <p>Use o PDV por 5 dias antes de decidir. Se quiser continuar, faça a assinatura pela Cakto com o mesmo e-mail do teste.</p>
                         <ul class="included">
                             <li>Vendas e comprovantes</li>
                             <li>Produtos, serviços e estoque</li>
@@ -392,8 +434,9 @@
                     <div class="checkout-box">
                         <small>Assinatura mensal</small>
                         <div class="checkout-price"><strong>R$ 19,99</strong><span>/ mês</span></div>
-                        <a class="button large" href="https://pdvpro.mayconbrown.com.br/">Quero usar o PDV Pro</a>
-                        <p>Você será direcionado à tela de login. Para assinar, crie seu cadastro e continue para o pagamento.</p>
+                        <a class="button large" href="https://pdvpro.mayconbrown.com.br/cadastro">Começar teste grátis</a>
+                        <a class="button secondary" href="https://pay.cakto.com.br/3czeosb_1083777" data-checkout="assinatura">Já tenho conta e quero assinar</a>
+                        <p>Não é preciso pagar para começar o teste. Se assinar, confira o valor no checkout da Cakto.</p>
                     </div>
                 </div>
             </div>
@@ -404,25 +447,27 @@
                 <div><p class="kicker">Informação antes da decisão</p><h2>Dúvidas comuns, respostas claras.</h2></div>
                 <div>
                     <details><summary>Preciso instalar um programa?</summary><p>Não é necessário instalar um programa tradicional. O PDV Pro funciona pelo navegador e também pode ser adicionado como aplicativo ao computador ou celular pelo recurso “Instalar PDV”.</p></details>
-                    <details><summary>O sistema funciona sem internet?</summary><p>Depois de abrir o PDV online pelo menos uma vez no aparelho, os recursos essenciais ficam disponíveis para uso offline. As alterações permanecem protegidas localmente e são sincronizadas automaticamente quando a internet volta.</p></details>
+                    <details><summary>O sistema funciona sem internet?</summary><p>Entre com internet no aparelho e espere aparecer “Offline preparado neste aparelho”. Depois, você pode abrir o caixa e registrar vendas offline. Ao reconectar, verifique se as vendas aparecem como sincronizadas antes de trocar de aparelho.</p></details>
                     <details><summary>Minha equipe verá o financeiro?</summary><p>Não. O Financeiro e o ADM são exclusivos do titular. Operadores e gerentes recebem acessos e permissões compatíveis com suas funções, e o vendedor sem login serve apenas para identificar vendas e calcular comissão.</p></details>
                     <details><summary>O catálogo mostra informações internas?</summary><p>O catálogo público recebe apenas os dados preparados para divulgação, como nome da loja, logo, WhatsApp, horários, tema e itens marcados como visíveis. Custos, vendas, clientes e informações internas não são publicados.</p></details>
                     <details><summary>Posso usar produtos e serviços?</summary><p>Sim. Produtos controlam estoque; serviços não baixam saldo e podem ter o valor unitário ajustado no carrinho. Os dois tipos também podem ser usados em orçamentos.</p></details>
-                    <details><summary>Como faço a assinatura?</summary><p>Clique em qualquer botão de compra desta página. Na tela de acesso, use “Solicitar acesso / Assinar agora”, crie seu login e siga para o pagamento da mensalidade de R$ 19,99.</p></details>
+                    <details><summary>O que acontece quando os 5 dias acabam?</summary><p>O acesso ao caixa é pausado e o login mostra o botão “Assinar na Cakto”. Para reativar, faça a assinatura com o e-mail do teste e aguarde a aprovação manual. Depois, use seu login de sempre.</p></details>
+                    <details><summary>Perco os produtos e as vendas que cadastrei?</summary><p>Não. O fim do teste não apaga os produtos, as vendas nem as configurações salvas. Eles ficam na mesma conta. Se tiver trabalhado offline, confira a sincronização antes de trocar de aparelho.</p></details>
+                    <details><summary>O PDV emite nota fiscal?</summary><p>Não. O PDV gera comprovante de venda e orçamento, mas eles não substituem NF-e ou NFC-e.</p></details>
                 </div>
             </div>
         </section>
 
         <section class="final-cta">
             <div class="container final-inner">
-                <div><h2>Seu negócio já tem trabalho demais. O controle pode ser simples.</h2><p>Comece seu cadastro no PDV Pro e leve a rotina para um único lugar.</p></div>
-                <a class="button large" href="https://pdvpro.mayconbrown.com.br/">Criar cadastro e assinar →</a>
+                <div><h2>Faça sua próxima venda no PDV Pro.</h2><p>Você tem 5 dias para experimentar, sem cartão.</p></div>
+                <a class="button large" href="https://pdvpro.mayconbrown.com.br/cadastro">Testar grátis por 5 dias →</a>
             </div>
         </section>
     </main>
 
     <footer>
-        <div class="container footer-inner"><strong>PDV Pro</strong><span>Vendas, organização e gestão por R$ 19,99 por mês.</span></div>
+        <div class="container footer-inner"><strong>PDV Pro</strong><span>Teste grátis por 5 dias.</span><a href="https://pdvpro.mayconbrown.com.br/login">Já tenho conta</a></div>
     </footer>
 
     <dialog id="detalhes-recurso" aria-labelledby="modal-titulo">
@@ -441,7 +486,7 @@
     </dialog>
 
     <script>
-        const LINK_COMPRA = 'https://pdvpro.mayconbrown.com.br/';
+        const LINK_TESTE = 'https://pdvpro.mayconbrown.com.br/cadastro';
         const RECURSOS = {
             vendas: {
                 etiqueta: 'Venda no balcão',
@@ -449,7 +494,7 @@
                 resumo: 'O fluxo foi pensado para localizar o item, montar o carrinho, receber e emitir o comprovante sem depender de contas paralelas.',
                 itens: [
                     'Busca por nome ou código de barras, com os produtos mais vendidos aparecendo primeiro.',
-                    'Leitura de código pela câmera do celular e suporte a produtos vendidos por peso.',
+                    'Leitura de código pela câmera do celular e suporte a produtos vendidos por peso ou por área (m²).',
                     'Carrinho para produtos e serviços; em serviços, o preço pode ser ajustado durante a venda.',
                     'Desconto em porcentagem ou em reais, com limites e autorizações conforme o perfil do usuário.',
                     'Pagamento em dinheiro, PIX, cartão ou fiado, incluindo divisão da mesma venda em duas formas.',
@@ -517,6 +562,7 @@
                     'Inclusão de produtos e serviços, com desconto em percentual ou valor em reais.',
                     'Rascunho, edição, duplicação, finalização e histórico de decisões.',
                     'PDF A4 e impressão térmica de 80 mm com apresentação profissional.',
+                    'Por exemplo, em um pedido de gráfica, separe a entrada e o saldo na entrega, com Pix no PDF.',
                     'QR Code PIX no PDF com valor total, recebedor, banco e chave configurada.',
                     'Marcação de proposta não aprovada ou ação “Aprovar e vender”.',
                     'Na aprovação, escolha uma ou duas formas de pagamento; só então o estoque e o caixa são movimentados.'
@@ -580,10 +626,10 @@
                 itens: [
                     'Interface adaptada para computador e celular, com menu compacto e busca focada no atendimento.',
                     'Instalação pelo navegador para abrir o PDV por um ícone como aplicativo.',
-                    'Cache dos recursos essenciais após a primeira abertura online no aparelho.',
+                    'Faça o primeiro acesso online e aguarde “Offline preparado neste aparelho” antes de desconectar.',
                     'Vendas, estoque, clientes, caixa, orçamentos e lançamentos protegidos localmente durante o uso offline.',
                     'Fila automática de sincronização quando a internet volta.',
-                    'Indicador visual informando se o sistema está offline, sincronizando ou atualizado.',
+                    'Confira a fila e o horário da última confirmação. Se precisar, use “Sincronizar agora”.',
                     'Leitor de código de barras pela câmera do celular.',
                     'Atalhos de teclado para navegar entre áreas e selecionar formas de pagamento.'
                 ],
@@ -599,7 +645,7 @@
                     'Personalização de cores, textos, cartões, barra superior, fonte, cantos e formato dos botões.',
                     'Imagem de fundo local do tema ou imagem personalizada por endereço HTTPS.',
                     'Prévia antes de salvar e opção para restaurar o visual padrão.',
-                    'Correção automática de contraste para manter textos importantes legíveis.',
+                    'Temas de alto contraste e correção automática de combinações difíceis de ler.',
                     'Tema sincronizado para a equipe e aplicado também ao catálogo público.'
                 ],
                 resultado: 'Resultado prático: o sistema deixa de parecer genérico e acompanha a identidade visual do negócio.'
@@ -609,7 +655,7 @@
                 titulo: 'Mantenha pessoas, dados e ações sensíveis no lugar certo',
                 resumo: 'O sistema combina autenticação, regras de acesso, separação de dados e cópias para reduzir exposição indevida e perdas operacionais.',
                 itens: [
-                    'Login individual e verificação de que a conta está ativa antes de abrir o PDV.',
+                    'Login individual, com acesso após cadastro no teste grátis ou quando a conta estiver aprovada.',
                     'Dados operacionais separados por empresa e sincronizados na conta correspondente.',
                     'Financeiro armazenado separadamente e entregue somente ao titular.',
                     'Senha administrativa confirmada pela própria autenticação, sem senha paralela salva no navegador.',
@@ -673,8 +719,8 @@
         modal.addEventListener('click', evento => { if (evento.target === modal) modal.close(); });
         modal.addEventListener('close', () => botaoOrigem?.focus());
 
-        document.querySelectorAll('a[href="' + LINK_COMPRA + '"]').forEach(link => {
-            link.setAttribute('data-checkout', 'login');
+        document.querySelectorAll('a[href="' + LINK_TESTE + '"]').forEach(link => {
+            link.setAttribute('data-checkout', 'teste-gratis');
         });
     </script>
 </body>
