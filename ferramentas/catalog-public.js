@@ -7,6 +7,14 @@ function make(tag,cls,text){
  if(text)el.textContent=text;
  return el;
 }
+function resumo(value){
+ const text=String(value??'').replace(/\s+/g,' ').trim();
+ const chars=Array.from(text), limit=105;
+ if(chars.length<=limit)return text;
+ const head=chars.slice(0,limit).join('');
+ const boundary=head.lastIndexOf(' ');
+ return (boundary>=70?head.slice(0,boundary):head).trimEnd()+'…';
+}
 function card(p){
  const target=detailPath('ferramentas',p.id);
  const a=make('article','tool-item'), media=make('a','tool-media');
@@ -15,7 +23,11 @@ function card(p){
  image.addEventListener('error',()=>image.remove(),{once:true});media.append(image);
  const info=make('div','tool-info'), actions=make('div','tool-actions');
  const href=make('a','button primary','Ver detalhes');href.href=target;href.setAttribute('aria-label','Ver detalhes: '+p.name);
- actions.append(make('strong','',p.price),href);info.append(make('span','tool-tag',p.grupo),make('h2','',p.name),make('p','',p.descricao),actions);a.append(media,info);return a;
+ const heading=make('h2'), name=make('a','tool-name',p.name);
+ name.href=target;heading.append(name);
+ actions.append(make('strong','',p.price),href);
+ info.append(make('span','tool-tag',p.grupo),heading,make('p','tool-summary',resumo(p.descricao)),actions);
+ a.append(media,info);return a;
 }
 const status=document.getElementById('tools-public-status');
 if(grid)loadTools().then(items=>{
