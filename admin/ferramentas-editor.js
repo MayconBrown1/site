@@ -1,4 +1,4 @@
-import {merchantChoice} from "/admin/merchant-choice.js?v=1";
+import {merchantChoice} from "/admin/merchant-choice.js?v=2";
 import {editorDialog } from "/admin/editor-dialog.js?v=1";
 import {detailPath} from '/img/catalog-detail-url.js?v=1';
 import {getAuth,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/11.9.1/firebase-auth.js';

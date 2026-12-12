@@ -1,4 +1,4 @@
-import {merchantChoice} from "/admin/merchant-choice.js?v=1";
+import {merchantChoice} from "/admin/merchant-choice.js?v=2";
 import {editorDialog } from "/admin/editor-dialog.js?v=1";
 import {detailPath} from '/img/catalog-detail-url.js?v=1';
 import {app,cursos} from "/curso/dados.js?v=1";
