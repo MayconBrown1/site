@@ -1,8 +1,9 @@
+import {merchantChoice} from "/admin/merchant-choice.js?v=1";
 import {editorDialog } from "/admin/editor-dialog.js?v=1";
 import {detailPath} from '/img/catalog-detail-url.js?v=1';
 import {getAuth,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/11.9.1/firebase-auth.js';
 import {getPrimaryAdminApp,setupMenu} from '/software/assets/firebase.js?v=ferramentas-editor-1';
-import {toolsApp,loadTools,saveTool} from '/ferramentas/catalog-data.js?v=visibilidade-1';
+import {toolsApp,loadTools,saveTool} from '/ferramentas/catalog-data.js?v=merchant-1';
 const $=id=>document.getElementById(id);
 const auth=getAuth(toolsApp()), mainAuth=getAuth(getPrimaryAdminApp());
 const editor=$('tools-editor'), form=$('tool-form'), save=$('tools-save'), cancel=$('tools-cancel'), status=$('save-status');
@@ -24,6 +25,12 @@ $('tools-logout').addEventListener('click',async event=>{
  }
 });
 const fields=['nome','grupo','valor','descricao','link','imagem','ordem'];
+const merchantBox=$('merchant-center-opt-in'), merchantHelp=$('merchant-center-help');
+const merchant=merchantChoice({auth:mainAuth,kind:'ferramentas',category:'itens',box:merchantBox,help:merchantHelp});
+function refreshMerchant(){
+ merchant.guard(form.elements.oculta.checked?"Ferramentas ocultas no site ficam fora do Merchant Center.":"");
+}
+form.elements.oculta.addEventListener('change',refreshMerchant);
 function say(message,error=false){status.textContent=message;status.dataset.error=String(error);}
 function nextOrder(){return Math.min(10000, Math.max(0,...items.map(item=>item.ordem))+10);}
 function begin(product){
@@ -31,6 +38,7 @@ function begin(product){
  form.reset();
  for(const key of fields)form.elements[key].value=product?.[key]??(key==='ordem'?nextOrder():'');
  form.elements.oculta.checked=product?.oculta===true;
+ merchant.open(editing,form.elements.oculta.checked?'Ferramentas ocultas no site ficam fora do Merchant Center.':'');
  $('form-title').textContent=editing?'Editar ferramenta':'Nova ferramenta';
 
 }
@@ -73,14 +81,24 @@ onAuthStateChanged(mainAuth,first);onAuthStateChanged(auth,first);
 cancel.onclick=modal.dismiss;
 form.addEventListener('submit',async e=>{
  e.preventDefault();if(!canWrite||save.disabled||!modal.isOpen())return;
+ refreshMerchant();
+ const choice=merchant.selection();
+ if(choice?.on&&!choice.before&&!confirm('Confirma que esta ferramenta é elegível e que você tem direito de vender e usar a imagem? A seleção não publica antes da conexão.'))return;
  save.disabled=true;cancel.disabled=true;say('Salvando…');
  const data=Object.fromEntries(new FormData(form)), current=editing;
+ delete data.merchantCenterOptIn;
  data.oculta=form.elements.oculta.checked;
  data.promocao=items.find(p=>p.id===current)?.promocao===true;
  try{
-   await saveTool(current,data);
+   if(choice?.before&&!choice.on)await merchant.withdraw();
+   const savedId=await saveTool(current,data);
+   let googleStatus='';
+   if(choice?.on&&!choice.before){
+    try{await merchant.select(savedId);googleStatus=' Selecionada para a próxima leitura do Google.';}
+    catch(e){googleStatus=' A seleção não foi confirmada: '+e.message;}
+   }
    modal.close();
-   notice.textContent=data.oculta?'Ferramenta salva e oculta do site.':'Ferramenta salva e visível no site.';
+   notice.textContent=(data.oculta?'Ferramenta salva e oculta do site.':'Ferramenta salva e visível no site.')+googleStatus;
    try{items=await loadTools({requireOnline:true,includeHidden:true});list();begin(null);}
    catch{notice.textContent='Ferramenta salva. Recarregue para atualizar a lista.';}
    add.focus();

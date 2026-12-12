@@ -55,8 +55,9 @@
 <label>Link do botão de inscrição ou compra<input name="link" maxlength="1500" required placeholder="https://… ou /meu-curso/"></label>
 <label>Imagem (opcional)<input name="imagem" maxlength="1500" placeholder="/img/curso.png ou https://…"></label>
 <div><input name="publicado" id="curso-publicado" type="checkbox" style="width:auto"> <label for="curso-publicado" style="display:inline">Mostrar no site</label></div>
+<div><input id="merchant-center-opt-in" name="merchantCenterOptIn" type="checkbox" style="width:auto;min-height:auto" aria-describedby="merchant-center-help"> <label for="merchant-center-opt-in" style="display:inline">Enviar ao Merchant Center</label><small id="merchant-center-help" style="display:block">Desmarcado por padrão. A seleção não publica nada enquanto a integração não estiver conectada.</small></div>
 <div class="edit-actions"><button class="button button-primary" id="tools-save" type="submit">Salvar curso</button><button class="button" type="button" id="tools-cancel">Cancelar</button></div>
 </form><p id="save-status" role="status"></p></dialog>
 <div class="edit-box"><h2>Cursos cadastrados</h2><a href="/curso/" target="_blank" rel="noopener">Ver página pública</a><div class="mb-editor-toolbar"><button class="button button-secondary mb-editor-add" type="button" id="editor-add" aria-haspopup="dialog" aria-controls="editor-dialog"><span aria-hidden="true">+</span> Novo curso</button></div><p id="editor-notice" role="status"></p><ul id="tools-list"></ul></div>
 </section></section></main>
-<script type="module" src="/admin/cursos-editor.js?v=modal-1"></script></body></html>
+<script type="module" src="/admin/cursos-editor.js?v=merchant-1"></script></body></html>

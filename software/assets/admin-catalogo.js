@@ -1,3 +1,4 @@
+import {merchantChoice} from "/admin/merchant-choice.js?v=1";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-auth.js";
 import { getFirestore, collection, getDocs, doc, getDoc, addDoc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore.js";
 import {editorDialog, catalogUrlInput } from "/admin/editor-dialog.js?v=1";
@@ -9,6 +10,20 @@ const noItem = catalog.itemLabel === "matriz" ? "Nenhuma matriz" : "Nenhum produ
 const itemTitle = catalog.itemLabel === "matriz" ? "Matriz" : "Produto";
 const itemPlural = catalog.itemLabel === "matriz" ? "Matrizes" : "Produtos";
 const addItem = catalog.itemLabel === "matriz" ? "Adicionar matriz" : "Adicionar produto";
+const manualMerchantIds = new Set(["EtRQLYIesKbxfxbIsj7Z", "KGZMpRlZERAJTuQGglWt", "ICIV4C91KEMRTPgWJ15P", "yr9SwpeGvkC7GS9TSeYk", "sjY8FKyVZK6shMRWWki5", "z5ncoana75eBUIndWasa"]);
+const merchantRestrictedMatrixIds = new Set(["PHXlT5B2MbyBtdkBhjgz"]);
+function merchantOptInBlock(id, name) {
+  if (manualMerchantIds.has(id)) return "Já cadastrado diretamente no Merchant Center. Este editor não altera o anúncio existente.";
+  const title = String(name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  if (catalog.itemLabel === "matriz") {
+    if (["marcas", "esportes"].includes(category) || merchantRestrictedMatrixIds.has(id) || /\b(stitch|goku|rebelde|hollow knight|flamengo|corinthians|palmeiras|sao paulo fc|lacoste)\b/.test(title))
+      return "Esta matriz fica fora da integração por envolver marca, personagem ou escudo.";
+  } else if (/\boffice\b|\biso\s+modificada\b/.test(title) || category === "adobe" || /\bautocad\b/.test(title)) {
+    return "Este produto fica fora da integração até a oferta e os direitos de revenda serem verificados.";
+  }
+  return "";
+}
+
 
 if (!category) {
   document.body.innerHTML = `${siteHeader({ admin: true })}<main id="conteudo" class="container content"><div class="state"><h1>Categoria inválida</h1><a class="button button-primary" href="${catalog.adminIndex}">Voltar</a></div></main>`;
@@ -53,6 +68,10 @@ if (!category) {
               <div class="field"><label for="imagem">URL da imagem</label><input id="imagem" name="imagem" required inputmode="url" placeholder="https://… ou /img/imagem.png"></div>
               <div class="field"><label for="ordem">Ordem de exibição</label><input id="ordem" name="ordem" type="number" min="0" step="1" placeholder="10"></div>
               <label class="check-row"><input id="promocao" name="promocao" type="checkbox"> Destacar como promoção</label>
+              <div class="field field-full">
+                <label class="check-row"><input id="merchant-center-opt-in" name="merchantCenterOptIn" type="checkbox" aria-describedby="merchant-center-help"> Enviar ao Merchant Center</label>
+                <small id="merchant-center-help">Desmarcado por padrão. A seleção fica salva; nenhum produto é enviado enquanto a API não estiver conectada.</small>
+              </div>
             </div>
             <div class="form-actions">
               <button class="button button-primary" id="save-button" type="submit">${addItem}</button>
@@ -83,6 +102,9 @@ if (!category) {
   const formTitle = document.querySelector("#form-title");
   const formStatus = document.querySelector("#form-status");
   const saveButton = document.querySelector("#save-button");
+  const merchantCheckbox = document.querySelector("#merchant-center-opt-in");
+  const merchantHelp = document.querySelector("#merchant-center-help");
+  const merchant = merchantChoice({auth:primaryAuth,kind:catalog.itemLabel === "matriz"?"matriz":"software",category,box:merchantCheckbox,help:merchantHelp});
   const cancelButton = document.querySelector("#cancel-button");
   const list = document.querySelector("#lista-produtos");
   const counter = document.querySelector("#contador");
@@ -96,11 +118,17 @@ if (!category) {
     element.className = `status-message ${type}`.trim();
   }
 
+  function refreshMerchantControl() {
+    merchant.guard(merchantOptInBlock(editingId, productForm.nome.value));
+  }
+  productForm.nome.addEventListener("input", refreshMerchantControl);
+
   function resetForm() {
     editRequest++;
     editingId = null;
     saveButton.disabled = false;
     productForm.reset();
+    merchant.open(null,merchantOptInBlock(null, ""));
     formTitle.textContent = addItem;
     saveButton.textContent = addItem;
     setStatus(formStatus, "");
@@ -198,6 +226,7 @@ if (!category) {
       productForm.imagem.value = product.imagem || "";
       productForm.ordem.value = product.ordem ?? "";
       productForm.promocao.checked = Boolean(product.promocao);
+      merchant.open(id,merchantOptInBlock(id,product.nome));
       formTitle.textContent = `Editar: ${product.nome || catalog.itemLabel}`;
       saveButton.textContent = "Salvar alterações";
       setStatus(formStatus, "");
@@ -225,11 +254,16 @@ if (!category) {
   productForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (saveButton.disabled || !modal.isOpen()) return;
+    refreshMerchantControl();
+    const choice = merchant.selection();
+    if (choice?.on && !choice.before &&
+        !confirm("Selecionar este produto para o Google? Confirme que os dados estão corretos e que você tem o direito de vender o produto e usar a imagem. A seleção não confirma publicação.")) return;
     saving = true;
     saveButton.disabled = true;
     cancelButton.disabled = true;
     setStatus(formStatus, "Salvando…");
     try {
+      if(choice?.before && !choice.on) await merchant.withdraw();
       const imageUrl = catalogUrlInput(productForm.imagem.value, "imagem");
       const purchaseUrl = catalogUrlInput(productForm.link.value, "link de compra");
       const data = {
@@ -242,14 +276,17 @@ if (!category) {
         ordem: Number(productForm.ordem.value) || 0,
         atualizadoEm: serverTimestamp()
       };
-      if (editingId) {
-        await updateDoc(doc(db, category, editingId), data);
-      } else {
-        await addDoc(collection(db, category), { ...data, criadoEm: serverTimestamp() });
+      let savedId=editingId;
+      if(savedId) await updateDoc(doc(db,category,savedId),data);
+      else savedId=(await addDoc(collection(db,category),{...data,criadoEm:serverTimestamp()})).id;
+      let googleStatus="";
+      if(choice?.on&&!choice.before){
+        try{await merchant.select(savedId);googleStatus=" Selecionado para a próxima leitura do Google.";}
+        catch(error){googleStatus=" A seleção não foi confirmada: "+error.message;}
       }
       modal.close();
       resetForm();
-      setStatus(pageStatus, `${itemTitle} salv${catalog.itemLabel === "matriz" ? "a" : "o"}.`, "success");
+      setStatus(pageStatus, `${itemTitle} salv${catalog.itemLabel === "matriz" ? "a" : "o"}.`+googleStatus, "success");
       try { await loadProducts(); }
       catch { setStatus(pageStatus, "Cadastro salvo. Recarregue para atualizar a lista."); }
       addButton.focus();
