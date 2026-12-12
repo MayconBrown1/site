@@ -11,3 +11,30 @@
 @media(min-width:1024px){#tools-admin-header .nav-row{max-width:1024px}}
 @media(min-width:1280px){#tools-admin-header .nav-row{max-width:1280px}}
 @media(min-width:1536px){#tools-admin-header .nav-row{max-width:1536px}}
+
+/* Match the light catalog palette inside the Tools and Courses admin forms. */
+dialog#editor-dialog.edit-box.mb-editor-dialog {
+  color-scheme: light;
+  color: #172520;
+  background: #fffdf8;
+  border-color: #a9c2b5;
+}
+dialog#editor-dialog.edit-box :is(h2, label, .mb-editor-close, #tools-cancel, #save-status) {
+  color: #172520;
+}
+dialog#editor-dialog.edit-box :is(input:not([type="checkbox"]), textarea) {
+  color: #172520;
+  background: #fff;
+  border-color: #75877c;
+}
+dialog#editor-dialog.edit-box :is(input, textarea)::placeholder {
+  color: #53665b;
+  opacity: 1;
+}
+dialog#editor-dialog.edit-box input[type="checkbox"] { accent-color: #0b6549; }
+dialog#editor-dialog.edit-box :is(.mb-editor-close, #tools-cancel) {
+  background: #fff;
+  border-color: #75877c;
+}
+dialog#editor-dialog.edit-box :is(.mb-editor-close, #tools-cancel):hover { background: #eaf4eb; }
+dialog#editor-dialog.edit-box #save-status[data-error="true"] { color: #a12229; }
