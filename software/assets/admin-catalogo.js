@@ -1,3 +1,4 @@
+import {merchantChoice} from "/admin/merchant-choice.js?v=1";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-auth.js";
 import { getFirestore, collection, getDocs, doc, getDoc, addDoc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore.js";
 import {editorDialog, catalogUrlInput } from "/admin/editor-dialog.js?v=1";
@@ -34,7 +35,6 @@ if (!category) {
   const db = getFirestore(app);
   const meta = catalog.categories[category];
   let editingId = null;
-  let wasMerchantSelected = false;
   let editRequest = 0;
   let saving = false;
   let products = [];
@@ -104,6 +104,7 @@ if (!category) {
   const saveButton = document.querySelector("#save-button");
   const merchantCheckbox = document.querySelector("#merchant-center-opt-in");
   const merchantHelp = document.querySelector("#merchant-center-help");
+  const merchant = merchantChoice({auth:primaryAuth,kind:catalog.itemLabel === "matriz"?"matriz":"software",category,box:merchantCheckbox,help:merchantHelp});
   const cancelButton = document.querySelector("#cancel-button");
   const list = document.querySelector("#lista-produtos");
   const counter = document.querySelector("#contador");
@@ -118,20 +119,16 @@ if (!category) {
   }
 
   function refreshMerchantControl() {
-    const reason = merchantOptInBlock(editingId, productForm.nome.value);
-    merchantCheckbox.disabled = Boolean(reason);
-    if (reason) merchantCheckbox.checked = false;
-    merchantHelp.textContent = reason || "Desmarcado por padrão. A seleção fica salva; nenhum produto é enviado enquanto a API não estiver conectada.";
+    merchant.guard(merchantOptInBlock(editingId, productForm.nome.value));
   }
   productForm.nome.addEventListener("input", refreshMerchantControl);
 
   function resetForm() {
     editRequest++;
     editingId = null;
-    wasMerchantSelected = false;
     saveButton.disabled = false;
     productForm.reset();
-    refreshMerchantControl();
+    merchant.open(null,merchantOptInBlock(null, ""));
     formTitle.textContent = addItem;
     saveButton.textContent = addItem;
     setStatus(formStatus, "");
@@ -229,9 +226,7 @@ if (!category) {
       productForm.imagem.value = product.imagem || "";
       productForm.ordem.value = product.ordem ?? "";
       productForm.promocao.checked = Boolean(product.promocao);
-      wasMerchantSelected = product.merchantCenterOptIn === true;
-      merchantCheckbox.checked = wasMerchantSelected;
-      refreshMerchantControl();
+      merchant.open(id,merchantOptInBlock(id,product.nome));
       formTitle.textContent = `Editar: ${product.nome || catalog.itemLabel}`;
       saveButton.textContent = "Salvar alterações";
       setStatus(formStatus, "");
@@ -260,14 +255,15 @@ if (!category) {
     event.preventDefault();
     if (saveButton.disabled || !modal.isOpen()) return;
     refreshMerchantControl();
-    const merchantSelected = merchantCheckbox.checked && !merchantCheckbox.disabled;
-    if (merchantSelected && !wasMerchantSelected &&
+    const choice = merchant.selection();
+    if (choice?.on && !choice.before &&
         !confirm("Selecionar este produto para o Google? Confirme que os dados estão corretos e que você tem o direito de vender o produto e usar a imagem. A seleção não confirma publicação.")) return;
     saving = true;
     saveButton.disabled = true;
     cancelButton.disabled = true;
     setStatus(formStatus, "Salvando…");
     try {
+      if(choice?.before && !choice.on) await merchant.withdraw();
       const imageUrl = catalogUrlInput(productForm.imagem.value, "imagem");
       const purchaseUrl = catalogUrlInput(productForm.link.value, "link de compra");
       const data = {
@@ -280,15 +276,17 @@ if (!category) {
         ordem: Number(productForm.ordem.value) || 0,
         atualizadoEm: serverTimestamp()
       };
-      if (merchantSelected || wasMerchantSelected) data.merchantCenterOptIn = merchantSelected;
-      if (editingId) {
-        await updateDoc(doc(db, category, editingId), data);
-      } else {
-        await addDoc(collection(db, category), { ...data, criadoEm: serverTimestamp() });
+      let savedId=editingId;
+      if(savedId) await updateDoc(doc(db,category,savedId),data);
+      else savedId=(await addDoc(collection(db,category),{...data,criadoEm:serverTimestamp()})).id;
+      let googleStatus="";
+      if(choice?.on&&!choice.before){
+        try{await merchant.select(savedId);googleStatus=" Selecionado para a próxima leitura do Google.";}
+        catch(error){googleStatus=" A seleção não foi confirmada: "+error.message;}
       }
       modal.close();
       resetForm();
-      setStatus(pageStatus, `${itemTitle} salv${catalog.itemLabel === "matriz" ? "a" : "o"}.`, "success");
+      setStatus(pageStatus, `${itemTitle} salv${catalog.itemLabel === "matriz" ? "a" : "o"}.`+googleStatus, "success");
       try { await loadProducts(); }
       catch { setStatus(pageStatus, "Cadastro salvo. Recarregue para atualizar a lista."); }
       addButton.focus();
