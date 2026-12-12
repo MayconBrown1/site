@@ -1,4 +1,4 @@
-import {merchantChoice} from "/admin/merchant-choice.js?v=1";
+import {merchantChoice} from "/admin/merchant-choice.js?v=2";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-auth.js";
 import { getFirestore, collection, getDocs, doc, getDoc, addDoc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore.js";
 import {editorDialog, catalogUrlInput } from "/admin/editor-dialog.js?v=1";
@@ -70,7 +70,7 @@ if (!category) {
               <label class="check-row"><input id="promocao" name="promocao" type="checkbox"> Destacar como promoção</label>
               <div class="field field-full">
                 <label class="check-row"><input id="merchant-center-opt-in" name="merchantCenterOptIn" type="checkbox" aria-describedby="merchant-center-help"> Enviar ao Merchant Center</label>
-                <small id="merchant-center-help">Desmarcado por padrão. A seleção fica salva; nenhum produto é enviado enquanto a API não estiver conectada.</small>
+                <small id="merchant-center-help">Desmarcado por padrão. Somente produtos selecionados e salvos entram na fonte do Google.</small>
               </div>
             </div>
             <div class="form-actions">
