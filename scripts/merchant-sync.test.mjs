@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import {buildInput,reconcile,syncMerchant,SOURCE_NAME} from './merchant-sync.mjs';
+const f={merchantCenterOptIn:true,nome:'CorelDRAW 2024',descricao:'Edição de vetores para Windows.',valor:'79,99',imagem:'/img/test.png',link:'https://checkout.example.com/pay'};
+const id='fixture-valid', p=buildInput('software','coreldraw',id,f);
+assert.equal(p.productAttributes.price.amountMicros,'79990000');
+assert.equal(p.productAttributes.link,'https://mayconbrown.com.br/software/produto/?categoria=coreldraw&id=fixture-valid');
+assert.equal(buildInput('software','coreldraw',id,{...f,merchantCenterOptIn:'true'}),null);
+assert.equal(buildInput('software','coreldraw','ICIV4C91KEMRTPgWJ15P',f),null);
+assert.equal(buildInput('software','adobe',id,f),null);
+assert.equal(buildInput('matriz','infantil',id,{...f,nome:'Stitch'}),null);
+assert.equal(buildInput('software','coreldraw',id,{...f,descricao:'Ativação permanente.'}),null);
+const ds='accounts/123/dataSources/567';
+const cur={...p,dataSource:ds};
+assert.deepEqual(reconcile([p],[cur],ds),{upserts:[],withdrawals:[]});
+assert.deepEqual(reconcile([],[cur],ds,new Set([p.offerId])),{upserts:[],withdrawals:[]});
+assert.deepEqual(reconcile([],[cur,{...cur,dataSource:'accounts/123/dataSources/99'},{...cur,offerId:'0805716341'}],ds),{upserts:[],withdrawals:[p.offerId]});
+let seen=[];
+await assert.rejects(syncMerchant({account:'123',source:'567',token:'fixture',request:async(url,init)=>{
+ seen.push([url,init.method]);return url.includes('/datasources/')?Response.json({name:ds,input:'API',displayName:SOURCE_NAME,primaryProductDataSource:{}}):new Response('',{status:403});
+}}));
+assert(seen.every(([url,method])=>!url.includes('productInputs')&&method!=='DELETE'));
+seen=[];
+const shaped={document:{name:'r/'+id,fields:Object.fromEntries(Object.entries(f).map(([k,v])=>[k,typeof v==='boolean'?{booleanValue:v}:{stringValue:v}]))}};
+const run=await syncMerchant({account:'123',source:'567',token:'fixture',request:async(url,init)=>{
+ seen.push([url,init.method,init.headers.authorization]);
+ if(url.includes('/datasources/'))return Response.json({name:ds,input:'API',displayName:SOURCE_NAME,primaryProductDataSource:{}});
+ if(url.includes('firestore'))return Response.json(JSON.parse(init.body).structuredQuery.from[0].collectionId==='coreldraw'?[shaped]:[{}]);
+ if(url.includes('productInputs:insert'))return Response.json({offerId:p.offerId});
+ return Response.json({products:[{...cur,dataSource:'accounts/123/dataSources/99'}]});
+}});
+assert.deepEqual(run,{selected:1,received:1,withdrawn:0});assert.equal(seen.filter(v=>v[0].includes('productInputs:insert')).length,1);
+assert(seen.filter(v=>v[0].includes('firestore')).every(v=>!v[2]));
+console.log('PASS: filtros, valor BRL, ID estável, não duplicar, proteção da fonte original, abortar nas falhas e envio isolado.');
