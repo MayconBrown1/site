@@ -46,7 +46,7 @@ export function validateTool(input){
 export function normalizeTool(id,data){
   try {
     const p=validateTool(data);
-    return {id,...p,merchantCenterOptIn:data.merchantCenterOptIn===true,name:p.nome,price:'R$ '+p.valor,href:p.link,image:p.imagem};
+    return {id,...p,name:p.nome,price:'R$ '+p.valor,href:p.link,image:p.imagem};
   }catch{return null;}
 }
 export async function loadTools({requireOnline=false,includeHidden=false}={}){
@@ -70,7 +70,6 @@ export async function loadTools({requireOnline=false,includeHidden=false}={}){
 export async function saveTool(id, data){
   const p=validateTool(data);
   const ref=id ? doc(toolsCollection(),id) : doc(toolsCollection());
-  if(typeof data.merchantCenterOptIn==='boolean')p.merchantCenterOptIn=data.merchantCenterOptIn===true&&!p.oculta;
   await setDoc(ref,p);
   return ref.id;
 }
