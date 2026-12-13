@@ -1,3 +1,4 @@
+import {applyProductSeo,noindexMissingProduct} from "/img/product-seo.js?v=1";
 import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore.js";
 import { categoryUrl, formatPrice, getCatalogConfig, getCategoryFromPage, getFirebaseApp, setupMenu, siteFooter, siteHeader } from "./firebase.js";
 
@@ -22,19 +23,20 @@ function showError(title, message) {
   target.innerHTML = `<div class="state"><h1>${title}</h1><p>${message}</p><a class="button button-primary" href="${catalog.publicIndex}">Voltar ao catálogo</a></div>`;
 }
 
-if (!category || !id) {
+if (!category || !id || !/^[A-Za-z0-9_-]{1,150}$/.test(id)) {
+  noindexMissingProduct();
   showError(`${itemTitle} não encontrad${catalog.itemLabel === "matriz" ? "a" : "o"}`, `O endereço está incompleto ou não corresponde a ${catalog.itemLabel === "matriz" ? "uma matriz válida" : "um produto válido"}.`);
 } else {
   try {
     const snapshot = await getDoc(doc(getFirestore(getFirebaseApp()), category, id));
     if (!snapshot.exists()) {
+      noindexMissingProduct();
       showError(`${itemTitle} não encontrad${catalog.itemLabel === "matriz" ? "a" : "o"}`, `${catalog.itemLabel === "matriz" ? "Esta matriz" : "Este produto"} pode ter sido removid${catalog.itemLabel === "matriz" ? "a" : "o"} ou o endereço está incorreto.`);
     } else {
       const product = snapshot.data();
       const label = catalog.categories[category].label;
       const name = product.nome || itemTitle;
-      document.title = `${name} | Maycon Brown`;
-      document.querySelector('meta[name="description"]')?.setAttribute("content", String(product.descricao || `${name} disponível na Maycon Brown`).slice(0, 155));
+      applyProductSeo({name,description:product.descricao,seoTitulo:product.seoTitulo,seoDescricao:product.seoDescricao},catalog.itemLabel === "matriz"?"matriz":"software",id,category);
 
       const layout = document.createElement("div");
       layout.className = "detail-layout";

@@ -1,3 +1,4 @@
+import {productSeoEditor} from "/admin/product-seo-editor.js?v=1";
 import {merchantChoice} from "/admin/merchant-choice.js?v=2";
 import {editorDialog } from "/admin/editor-dialog.js?v=1";
 import {detailPath} from '/img/catalog-detail-url.js?v=1';
@@ -8,6 +9,7 @@ import {addDoc,doc,updateDoc,onSnapshot,serverTimestamp} from "https://www.gstat
 const $=id=>document.getElementById(id), auth=getAuth(app), form=$("curso-form");
 const state=$("tools-state"), status=$("save-status"), list=$("tools-list");
 const editor=$("tools-editor"), submit=$("tools-save"), cancel=$("tools-cancel");
+const seo=productSeoEditor(form,'curso',form.querySelector('.edit-actions'));
 let editing=null, stop, authorized=false;
 const merchantBox=$('merchant-center-opt-in'), merchantHelp=$('merchant-center-help');
 const merchant=merchantChoice({auth,kind:'curso',category:'cursos',box:merchantBox,help:merchantHelp});
@@ -20,7 +22,7 @@ const add=$("editor-add"), notice=$("editor-notice");
 add.onclick=()=>{reset();modal.open();};
 modal.onDismiss=reset;
 function reset(){
-  editing=null; form.reset(); merchant.open(null,"Cursos em rascunho ficam fora do Merchant Center."); $("form-title").textContent="Novo curso"; status.textContent="";
+  editing=null; form.reset(); seo.load(); merchant.open(null,"Cursos em rascunho ficam fora do Merchant Center."); $("form-title").textContent="Novo curso"; status.textContent="";
 }
 cancel.onclick=modal.dismiss;
 document.querySelector("[data-menu-button]").onclick=event=>{
@@ -51,6 +53,7 @@ onAuthStateChanged(auth,user=>{
         editing=item.id;
         for(const k of Object.keys(campos)) form.elements[k].value=item[k]??"";
         form.elements.publicado.checked=item.publicado===true;
+        seo.load(item);
         merchant.open(item.id,item.publicado===true?"":"Cursos em rascunho ficam fora do Merchant Center.");
         $("form-title").textContent="Editar curso"; status.textContent=""; modal.open();
       };
@@ -71,7 +74,7 @@ form.onsubmit=async event=>{
   if(choice?.on&&!choice.before&&!confirm('Confirma que a oferta é elegível e que você tem direito de vender o curso e usar a imagem? A seleção não publica antes da conexão.'))return;
   submit.disabled=true;cancel.disabled=true;status.textContent="Salvando…";
   try{
-    const item=normalizar(values), data={...item,atualizadoEm:serverTimestamp()};
+    const item=normalizar(values), data={...item,...seo.read(),atualizadoEm:serverTimestamp()};
     if(choice?.before&&!choice.on)await merchant.withdraw();
     let savedId=id;
     if(id)await updateDoc(doc(cursos,id),data);else savedId=(await addDoc(cursos,data)).id;

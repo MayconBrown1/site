@@ -1,3 +1,4 @@
+import {applyProductSeo,noindexMissingProduct} from "/img/product-seo.js?v=1";
 import {validId,detailPath} from "/img/catalog-detail-url.js?v=1";
 const main=document.querySelector("[data-detail-kind]"), status=document.getElementById("detalhe-status"), card=document.getElementById("detalhe-item");
 const kind=main.dataset.detailKind, id=new URLSearchParams(location.search).get("id"), tools=kind==="ferramentas";
@@ -15,13 +16,13 @@ async function course(){
  const data=snap.data();
  if(!data||data.publicado!==true)return null;
  return {name:data.nome, description:data.descricao, image:urlSegura(data.imagem),
-  price:data.preco, category:data.modalidade, sale:urlSegura(data.link)};
+  price:data.preco, category:data.modalidade, sale:urlSegura(data.link),seoTitulo:data.seoTitulo,seoDescricao:data.seoDescricao};
 }
 async function tool(){
- const {loadTools}=await import("/ferramentas/catalog-data.js?v=visibilidade-1");
+ const {loadTools}=await import("/ferramentas/catalog-data.js?v=seo-1");
  const p=(await loadTools()).find(item=>item.id===id);
  if(!p)return null;
- return {name:p.name,description:p.descricao,image:p.image,price:p.price,category:p.grupo,sale:p.href};
+ return {name:p.name,description:p.descricao,image:p.image,price:p.price,category:p.grupo,sale:p.href,seoTitulo:p.seoTitulo,seoDescricao:p.seoDescricao};
 }
 function render(item){
  const body=make("div","mb-detail-info");
@@ -46,13 +47,13 @@ function render(item){
   img.addEventListener("error",()=>{figure.remove();card.classList.remove("mb-has-image");},{once:true});
   figure.append(img);card.classList.add("mb-has-image");card.append(figure);
  }
- card.append(body);card.hidden=false;status.hidden=true;document.title=item.name+" | Maycon Brown";
+ card.append(body);card.hidden=false;status.hidden=true;applyProductSeo(item,kind,id);
 }
-if(!validId(id)||!detailPath(kind,id)){status.textContent="Item não encontrado.";}
+if(!validId(id)||!detailPath(kind,id)){noindexMissingProduct();status.textContent="Item não encontrado.";}
 else {
  try{
   const item=await (tools?tool():course());
   if(item)render(item);
-  else status.textContent=tools?"Ferramenta não encontrada.":"Curso não encontrado ou ainda não publicado.";
+  else {noindexMissingProduct();status.textContent=tools?"Ferramenta não encontrada.":"Curso não encontrado ou ainda não publicado.";}
  }catch{status.textContent="Não foi possível carregar agora. Atualize a página para tentar de novo.";}
 }
