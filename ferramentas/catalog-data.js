@@ -1,3 +1,4 @@
+import {seoFields} from "/img/product-seo.js?v=1";
 import {getFirestore, collection, getDocsFromServer, doc, setDoc} from 'https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore.js';
 import {getCatalogFirebaseApps} from '/software/assets/firebase.js?v=ferramentas-editor-1';
 
@@ -41,7 +42,7 @@ export function validateTool(input){
   if(!link||link.length>2000)throw Error('Use um caminho do site ou um link HTTPS da Cakto.');
   if(!imagem||imagem.length>2000)throw Error('Use o caminho ou o link HTTPS da imagem.');
   if(!Number.isInteger(ordem)||ordem<0||ordem>10000)throw Error('A ordem deve ser um número inteiro de 0 a 10000.');
-  return {nome,descricao,valor,link,imagem,promocao:input.promocao===true,grupo,ordem,oculta:input.oculta===true};
+  return {nome,descricao,valor,link,imagem,promocao:input.promocao===true,grupo,ordem,oculta:input.oculta===true,...seoFields(input)};
 }
 export function normalizeTool(id,data){
   try {
@@ -61,7 +62,7 @@ export async function loadTools({requireOnline=false,includeHidden=false}={}){
   if(seed.status==='rejected'&&live.status==='rejected')throw Error('Catálogo indisponível.');
   const items=new Map();
   if(seed.status==='fulfilled'&&Array.isArray(seed.value))for(const p of seed.value){
-    const item=normalizeTool(p.id,{nome:p.name,descricao:p.descricao,valor:p.price,link:p.href,imagem:p.image,grupo:p.grupo,ordem:p.ordem});
+    const item=normalizeTool(p.id,{nome:p.name,descricao:p.descricao,valor:p.price,link:p.href,imagem:p.image,grupo:p.grupo,ordem:p.ordem,...seoFields(p)});
     if(item&&item.id)items.set(item.id,item);
   }
   if(live.status==='fulfilled')for(const d of live.value.docs){const item=normalizeTool(d.id,d.data());if(item)items.set(d.id,item);}
