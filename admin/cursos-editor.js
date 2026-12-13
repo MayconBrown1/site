@@ -1,4 +1,4 @@
-import {productSeoEditor} from "/admin/product-seo-editor.js?v=1";
+import {productSeoEditor} from "/admin/product-seo-editor.js?v=2";
 import {merchantChoice} from "/admin/merchant-choice.js?v=2";
 import {editorDialog } from "/admin/editor-dialog.js?v=1";
 import {detailPath} from '/img/catalog-detail-url.js?v=1';

@@ -1,10 +1,10 @@
-import {productSeoEditor} from "/admin/product-seo-editor.js?v=1";
+import {productSeoEditor} from "/admin/product-seo-editor.js?v=2";
 import {merchantChoice} from "/admin/merchant-choice.js?v=2";
 import {editorDialog } from "/admin/editor-dialog.js?v=1";
 import {detailPath} from '/img/catalog-detail-url.js?v=1';
 import {getAuth,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/11.9.1/firebase-auth.js';
 import {getPrimaryAdminApp,setupMenu} from '/software/assets/firebase.js?v=ferramentas-editor-1';
-import {toolsApp,loadTools,saveTool} from '/ferramentas/catalog-data.js?v=seo-1';
+import {toolsApp,loadTools,saveTool} from '/ferramentas/catalog-data.js?v=seo-2';
 const $=id=>document.getElementById(id);
 const auth=getAuth(toolsApp()), mainAuth=getAuth(getPrimaryAdminApp());
 const editor=$('tools-editor'), form=$('tool-form'), save=$('tools-save'), cancel=$('tools-cancel'), status=$('save-status');
@@ -89,7 +89,7 @@ form.addEventListener('submit',async e=>{
  if(choice?.on&&!choice.before&&!confirm('Confirma que esta ferramenta é elegível e que você tem direito de vender e usar a imagem? A seleção não publica antes da conexão.'))return;
  save.disabled=true;cancel.disabled=true;say('Salvando…');
  const data=Object.fromEntries(new FormData(form)), current=editing;
- for(const key of ["seoTitulo","seoDescricao"])delete data[key];
+ for(const key of ["seoTitulo","seoDescricao","seoTextoImagem"])delete data[key];
  Object.assign(data,seo.read());
  delete data.merchantCenterOptIn;
  data.oculta=form.elements.oculta.checked;

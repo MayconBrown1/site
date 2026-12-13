@@ -1,5 +1,5 @@
 // Shared by the admin preview and the rendered public product detail.
-export const SEO_LIMITS = Object.freeze({seoTitulo:80,seoDescricao:240});
+export const SEO_LIMITS = Object.freeze({seoTitulo:80,seoDescricao:240,seoTextoImagem:180});
 const SITE = "https://mayconbrown.com.br";
 const SITE_NAME = "Maycon Brown";
 const trim = (value, limit) => typeof value==="string"
@@ -31,6 +31,16 @@ export function productSeoText({name,description,...data}) {
   title:text ? (/(?:^|\|\s*)Maycon Brown$/i.test(text) ? text : text+" | "+SITE_NAME) : SITE_NAME,
   description:summary || (text ? "Confira os detalhes de "+text+" na Maycon Brown." : "")
  };
+}
+
+export function productImageAlt(product,kind){
+ const custom=seoFields(product).seoTextoImagem;
+ if(custom)return custom;
+ const name=trim(product?.name,140);
+ if(!name)return "";
+ const type={software:"Software",matriz:"Matriz de bordado",ferramentas:"Ferramenta",curso:"Curso"}[kind];
+ if(!type||name.toLowerCase().includes(type.split(" ")[0].toLowerCase()))return name;
+ return name+" — "+type;
 }
 
 export function productCanonical(kind,id,category){
