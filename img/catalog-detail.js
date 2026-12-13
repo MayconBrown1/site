@@ -1,4 +1,5 @@
 import {applyProductSeo,noindexMissingProduct,productImageAlt} from "/img/product-seo.js?v=2";
+import {relatedProducts,RELATED_READ_LIMIT} from "/img/product-related.js?v=1";
 import {validId,detailPath} from "/img/catalog-detail-url.js?v=1";
 const main=document.querySelector("[data-detail-kind]"), status=document.getElementById("detalhe-status"), card=document.getElementById("detalhe-item");
 const kind=main.dataset.detailKind, id=new URLSearchParams(location.search).get("id"), tools=kind==="ferramentas";
@@ -6,7 +7,7 @@ function make(tag,cls,txt){
  const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e;
 }
 async function course(){
- const [{cursos},{urlSegura},{doc,getDocFromServer}]=await Promise.all([
+ const [{cursos},{urlSegura},{doc,getDocFromServer,getDocsFromServer,query,where,limit}]=await Promise.all([
   import("/curso/dados.js?v=1"), import("/curso/campos.js?v=1"),
   import("https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore.js")
  ]);
@@ -16,13 +17,24 @@ async function course(){
  const data=snap.data();
  if(!data||data.publicado!==true)return null;
  return {name:data.nome, description:data.descricao, image:urlSegura(data.imagem),
-  price:data.preco, category:data.modalidade, sale:urlSegura(data.link),seoTitulo:data.seoTitulo,seoDescricao:data.seoDescricao,seoTextoImagem:data.seoTextoImagem};
+  price:data.preco, category:data.modalidade, sale:urlSegura(data.link),seoTitulo:data.seoTitulo,seoDescricao:data.seoDescricao,seoTextoImagem:data.seoTextoImagem,
+  async related(){
+   const snap=await getDocsFromServer(query(cursos,where("publicado","==",true),limit(RELATED_READ_LIMIT)));
+   return snap.docs.map(d=>{
+    const v=d.data();
+    return {id:d.id,name:v.nome,group:v.modalidade,publicado:v.publicado};
+   });
+  }
+ };
 }
 async function tool(){
  const {loadTools}=await import("/ferramentas/catalog-data.js?v=seo-2");
- const p=(await loadTools()).find(item=>item.id===id);
+ const items=await loadTools();
+ const p=items.find(item=>item.id===id);
  if(!p)return null;
- return {name:p.name,description:p.descricao,image:p.image,price:p.price,category:p.grupo,sale:p.href,seoTitulo:p.seoTitulo,seoDescricao:p.seoDescricao,seoTextoImagem:p.seoTextoImagem};
+ return {name:p.name,description:p.descricao,image:p.image,price:p.price,category:p.grupo,sale:p.href,seoTitulo:p.seoTitulo,seoDescricao:p.seoDescricao,seoTextoImagem:p.seoTextoImagem,
+  related:()=>items.map(v=>({id:v.id,name:v.name,group:v.grupo,oculta:v.oculta}))
+ };
 }
 function render(item){
  const body=make("div","mb-detail-info");
@@ -53,7 +65,14 @@ if(!validId(id)||!detailPath(kind,id)){noindexMissingProduct();status.textConten
 else {
  try{
   const item=await (tools?tool():course());
-  if(item)render(item);
+  if(item){
+   render(item);
+   relatedProducts(main,{
+    kind,current:{id,name:item.name,group:item.category},load:item.related,
+    catalogUrl:tools?"/ferramentas/":"/curso/",
+    catalogLabel:tools?"Ver todas as ferramentas":"Ver todos os cursos"
+   });
+  }
   else {noindexMissingProduct();status.textContent=tools?"Ferramenta não encontrada.":"Curso não encontrado ou ainda não publicado.";}
  }catch{status.textContent="Não foi possível carregar agora. Atualize a página para tentar de novo.";}
 }

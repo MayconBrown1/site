@@ -1,5 +1,6 @@
 import {applyProductSeo,noindexMissingProduct,productImageAlt} from "/img/product-seo.js?v=2";
-import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore.js";
+import {relatedProducts,RELATED_READ_LIMIT} from "/img/product-related.js?v=1";
+import { getFirestore, collection, query, limit, getDocsFromServer, doc, getDoc } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore.js";
 import { categoryUrl, formatPrice, getCatalogConfig, getCategoryFromPage, getFirebaseApp, setupMenu, siteFooter, siteHeader } from "./firebase.js";
 
 const params = new URLSearchParams(location.search);
@@ -97,6 +98,17 @@ if (!category || !id || !/^[A-Za-z0-9_-]{1,150}$/.test(id)) {
       panel.append(trust);
       layout.append(media, panel);
       target.replaceChildren(layout);
+      relatedProducts(target,{
+        kind:catalog.itemLabel==="matriz"?"matriz":"software", current:{id,name}, category,
+        catalogUrl:categoryUrl(category), catalogLabel:"Ver mais em "+label,
+        async load(){
+          const docs=await getDocsFromServer(query(collection(getFirestore(getFirebaseApp()),category),limit(RELATED_READ_LIMIT)));
+          return docs.docs.map(d=>{
+            const data=d.data();
+            return {id:d.id,name:data.nome,oculta:data.oculta,publicado:data.publicado};
+          });
+        }
+      });
     }
   } catch (error) {
     console.error("Falha ao carregar produto", error);
