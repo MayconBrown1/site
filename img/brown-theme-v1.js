@@ -52,7 +52,7 @@
 })();
 
 
-/* Keep Ferramentas discoverable in both plain HTML and rebuilt catalog menus. */
+/* Keep Ferramentas and Cursos discoverable in legacy storefront menus. */
 (() => {
 
   const scan = () => {
@@ -64,7 +64,7 @@
       const at = [...nav.querySelectorAll('a[href]')];
       if (at.some(a => new URL(a.href).pathname === href)) continue;
       const target = admin
-        ? at.find(a => /^(Contato|Mensagens)$/i.test(a.textContent.trim()))
+        ? at.find(a => /^Cursos?$/i.test(a.textContent.trim())) || at.find(a => /^(Contato|Mensagens)$/i.test(a.textContent.trim()))
         : at.find(a => /^Cursos?$/i.test(a.textContent.trim()));
       const after = !target && !admin && at.find(a => a.textContent.trim() === 'Formatação');
       if (!target && !after) continue;
@@ -78,9 +78,40 @@
       else after.after(anchor);
     }
   };
-  scan();
+  const scanCourses = () => {
+    const path = location.pathname.toLowerCase();
+    const admin = /(^|\/)(admin|painel)([/\.\-]|$)|[-_]admin([/\.\-]|$)/.test(path);
+    const course = admin ? '/admin/cursos.html' : '/curso/';
+    const tools = admin ? '/admin/ferramentas.html' : '/ferramentas/';
+    const getPath = (anchor) => {
+      const url = new URL(anchor.href);
+      return url.origin === location.origin ? url.pathname : '';
+    };
+    for (const nav of document.querySelectorAll('header nav,header #mobile-menu,header [data-nav-links]')) {
+      const links = [...nav.querySelectorAll('a[href]')];
+      const exists = links.some(a => getPath(a) === course || (!admin && getPath(a) === '/curso/index.html'));
+      if (exists || !links.some(a => /^(Softwares?|Matrizes)$/i.test(a.textContent.trim()))) continue;
+      const toolsLink = links.find(a => getPath(a) === tools);
+      const contact = links.find(a => /^(Contato|Mensagens)$/i.test(a.textContent.trim()));
+      const from = toolsLink || contact;
+      if (!from) continue;
+      const anchor = from.cloneNode(false);
+      anchor.removeAttribute('id');
+      anchor.removeAttribute('aria-current');
+      anchor.href = course;
+      anchor.textContent = admin ? 'Cursos' : 'Curso';
+      if (path === course || (!admin && path === '/curso/index.html')) anchor.setAttribute('aria-current', 'page');
+      if (toolsLink) toolsLink.after(anchor);
+      else (contact.closest('.nav-contato-wrapper') || contact).before(anchor);
+    }
+  };
+  const completeMenus = () => {
+    scan();
+    scanCourses();
+  };
+  completeMenus();
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', scan, {once:true});
+    document.addEventListener('DOMContentLoaded', completeMenus, {once:true});
   }
-  window.addEventListener('load', scan, {once:true});
+  window.addEventListener('load', completeMenus, {once:true});
 })();
