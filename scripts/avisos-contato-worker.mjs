@@ -540,7 +540,7 @@ async function buildPushPayload(message, subscription, vapid) {
     // if its a primitive, convert to string, otherwise stringify
     typeof message.data === 'string' || typeof message.data === 'number'
         ? message.data.toString()
-        : JSON.stringify(message.data)));
+        : JSON.stringify(message.data)), {pad:false});
     return {
         headers: {
             ...headers,
@@ -607,7 +607,7 @@ export async function deliver(device, env, net){
     {subject:'https://mayconbrown.com.br',privateKey:JSON.parse(env.VAPID_PRIVATE_JWK).d,publicKey:env.VAPID_PUBLIC_KEY});
   const headers=new Headers(encrypted.headers);
   headers.delete('content-length');
-  const r=await net(device.endpoint,{method:'POST',headers,body:encrypted.body,redirect:'error'});
+  const r=await net(device.endpoint,{method:'POST',headers,body:encrypted.body,redirect:'manual'});
   return r.status;
 }
 // Generate the signing key inside the isolated database. It never leaves the
@@ -670,7 +670,7 @@ export function buildRelay({net=(...args)=>fetch(...args),verify=owner,push=deli
    const {id}=JSON.parse(raw);
    if(typeof id!=='string'||!/^[a-zA-Z0-9]{20}$/.test(id))return resp(400);
    const proof=await net('https://firestore.googleapis.com/v1/projects/'+project+'/databases/(default)/documents/contactPushSignals/'+id);
-   if(!proof.ok)return resp(proof.status===403||proof.status===404?404:503);
+   if(!proof.ok){console.info('Sinal de contato indisponível:',proof.status);return resp(proof.status===403||proof.status===404?404:503);}
    const date=Date.parse((await proof.json()).fields?.issuedAt?.timestampValue??'');
    if(!Number.isFinite(date)||date>Date.now()+30000||date<Date.now()-600000)return resp(404);
    const sent=await env.DB.prepare('INSERT OR IGNORE INTO notified(id,issued) SELECT ?,? WHERE (SELECT count(*) FROM notified WHERE issued>?)<10').bind(id,date,Date.now()-60000).run();
@@ -680,7 +680,8 @@ export function buildRelay({net=(...args)=>fetch(...args),verify=owner,push=deli
     const {results}=await env.DB.prepare('SELECT endpoint,p256dh,auth FROM devices LIMIT 12').bind().all();
     await Promise.allSettled(results.map(async(device)=>{
       const {endpoint}=device;
-      const code=await push(device,cfg,net);
+      const code=await push(device,cfg,net).catch(()=>0);
+      console.info('Resultado da entrega do aviso:',code);
       if(code===404||code===410)await env.DB.prepare('DELETE FROM devices WHERE endpoint=?').bind(endpoint).run();
     }));
     await env.DB.prepare('DELETE FROM notified WHERE issued<?').bind(Date.now()-86400000).run();
