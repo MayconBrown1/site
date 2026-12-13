@@ -1,5 +1,5 @@
-import {applyProductSeo,noindexMissingProduct,productImageAlt} from "/img/product-seo.js?v=2";
-import {relatedProducts,RELATED_READ_LIMIT} from "/img/product-related.js?v=1";
+import {applyProductSeo,noindexMissingProduct,productImageAlt} from "/img/product-seo.js?v=3";
+import {relatedProducts,RELATED_READ_LIMIT} from "/img/product-related.js?v=2";
 import { getFirestore, collection, query, limit, getDocsFromServer, doc, getDoc } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore.js";
 import { categoryUrl, formatPrice, getCatalogConfig, getCategoryFromPage, getFirebaseApp, setupMenu, siteFooter, siteHeader } from "./firebase.js";
 
@@ -101,6 +101,14 @@ if (!category || !id || !/^[A-Za-z0-9_-]{1,150}$/.test(id)) {
       relatedProducts(target,{
         kind:catalog.itemLabel==="matriz"?"matriz":"software", current:{id,name}, category,
         catalogUrl:categoryUrl(category), catalogLabel:"Ver mais em "+label,
+        manualIds:product.seoRelacionados,
+        async loadManual(ids){
+          const db=getFirestore(getFirebaseApp());
+          const results=await Promise.allSettled(ids.map(id=>getDoc(doc(db,category,id))));
+          return results.filter(r=>r.status==="fulfilled"&&r.value.exists()).map(({value})=>{
+            const data=value.data();return {id:value.id,name:data.nome,oculta:data.oculta,publicado:data.publicado};
+          });
+        },
         async load(){
           const docs=await getDocsFromServer(query(collection(getFirestore(getFirebaseApp()),category),limit(RELATED_READ_LIMIT)));
           return docs.docs.map(d=>{
