@@ -1,10 +1,10 @@
-import {productSeoEditor} from "/admin/product-seo-editor.js?v=2";
+import {productSeoEditor} from "/admin/product-seo-editor.js?v=3";
 import {merchantChoice} from "/admin/merchant-choice.js?v=2";
 import {editorDialog } from "/admin/editor-dialog.js?v=1";
 import {detailPath} from '/img/catalog-detail-url.js?v=1';
 import {getAuth,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/11.9.1/firebase-auth.js';
 import {getPrimaryAdminApp,setupMenu} from '/software/assets/firebase.js?v=ferramentas-editor-1';
-import {toolsApp,loadTools,saveTool} from '/ferramentas/catalog-data.js?v=seo-2';
+import {toolsApp,loadTools,saveTool} from '/ferramentas/catalog-data.js?v=seo-3';
 const $=id=>document.getElementById(id);
 const auth=getAuth(toolsApp()), mainAuth=getAuth(getPrimaryAdminApp());
 const editor=$('tools-editor'), form=$('tool-form'), save=$('tools-save'), cancel=$('tools-cancel'), status=$('save-status');
@@ -26,7 +26,7 @@ $('tools-logout').addEventListener('click',async event=>{
  }
 });
 const fields=['nome','grupo','valor','descricao','link','imagem','ordem'];
-const seo=productSeoEditor(form,'ferramentas',form.querySelector('.edit-actions'));
+const seo=productSeoEditor(form,'ferramentas',form.querySelector('.edit-actions'),()=>items);
 const merchantBox=$('merchant-center-opt-in'), merchantHelp=$('merchant-center-help');
 const merchant=merchantChoice({auth:mainAuth,kind:'ferramentas',category:'itens',box:merchantBox,help:merchantHelp});
 function refreshMerchant(){
@@ -40,7 +40,7 @@ function begin(product){
  form.reset();
  for(const key of fields)form.elements[key].value=product?.[key]??(key==='ordem'?nextOrder():'');
  form.elements.oculta.checked=product?.oculta===true;
- seo.load(product);
+ seo.load(product,editing||'');
  merchant.open(editing,form.elements.oculta.checked?'Ferramentas ocultas no site ficam fora do Merchant Center.':'');
  $('form-title').textContent=editing?'Editar ferramenta':'Nova ferramenta';
 

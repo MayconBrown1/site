@@ -1,4 +1,4 @@
-import {seoFields} from "/img/product-seo.js?v=2";
+import {seoFields} from "/img/product-seo.js?v=3";
 import {getFirestore, collection, getDocsFromServer, doc, setDoc} from 'https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore.js';
 import {getCatalogFirebaseApps} from '/software/assets/firebase.js?v=ferramentas-editor-1';
 

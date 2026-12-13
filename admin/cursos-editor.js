@@ -1,4 +1,4 @@
-import {productSeoEditor} from "/admin/product-seo-editor.js?v=2";
+import {productSeoEditor} from "/admin/product-seo-editor.js?v=3";
 import {merchantChoice} from "/admin/merchant-choice.js?v=2";
 import {editorDialog } from "/admin/editor-dialog.js?v=1";
 import {detailPath} from '/img/catalog-detail-url.js?v=1';
@@ -9,8 +9,8 @@ import {addDoc,doc,updateDoc,onSnapshot,serverTimestamp} from "https://www.gstat
 const $=id=>document.getElementById(id), auth=getAuth(app), form=$("curso-form");
 const state=$("tools-state"), status=$("save-status"), list=$("tools-list");
 const editor=$("tools-editor"), submit=$("tools-save"), cancel=$("tools-cancel");
-const seo=productSeoEditor(form,'curso',form.querySelector('.edit-actions'));
-let editing=null, stop, authorized=false;
+const seo=productSeoEditor(form,'curso',form.querySelector('.edit-actions'),()=>items);
+let editing=null, stop, authorized=false, items=[];
 const merchantBox=$('merchant-center-opt-in'), merchantHelp=$('merchant-center-help');
 const merchant=merchantChoice({auth,kind:'curso',category:'cursos',box:merchantBox,help:merchantHelp});
 function refreshMerchant(){
@@ -35,13 +35,13 @@ $("tools-logout").onclick=async()=>{
 };
 onAuthStateChanged(auth,user=>{
   stop?.(); authorized=false; modal.close(); editor.hidden=true; $("tools-auth").hidden=!!user;
-  list.replaceChildren(); reset();
+  items=[]; list.replaceChildren(); reset();
   if(!user){state.textContent="Entre com sua conta de administrador.";return;}
   if(user.uid!=="V2V9wAwTj9M29hO0wwblfZSLHCm2"){state.textContent="Sua conta não tem acesso ao editor de Cursos.";return;}
   state.textContent="Carregando cursos…";
   stop=onSnapshot(cursos,snap=>{
     authorized=true; editor.hidden=false; state.textContent="";
-    const items=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR"));
+    items=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR"));
     list.replaceChildren();
     if(!items.length){const empty=document.createElement("li");empty.textContent="Nenhum curso cadastrado.";list.append(empty);}
     for(const item of items){
@@ -53,7 +53,7 @@ onAuthStateChanged(auth,user=>{
         editing=item.id;
         for(const k of Object.keys(campos)) form.elements[k].value=item[k]??"";
         form.elements.publicado.checked=item.publicado===true;
-        seo.load(item);
+        seo.load(item,item.id);
         merchant.open(item.id,item.publicado===true?"":"Cursos em rascunho ficam fora do Merchant Center.");
         $("form-title").textContent="Editar curso"; status.textContent=""; modal.open();
       };

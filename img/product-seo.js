@@ -6,12 +6,18 @@ const trim = (value, limit) => typeof value==="string"
   ? value.replace(/[\u0000-\u001f\u007f\s]+/g," ").trim().slice(0,limit).trimEnd()
   : "";
 
+export function relatedIds(input,current=""){
+ if(!Array.isArray(input))return [];
+ return [...new Set(input.filter(id=>typeof id==="string"&&id!==current&&/^[A-Za-z0-9_-]{1,150}$/.test(id)))].slice(0,3);
+}
+
 export function seoFields(data) {
  const result={};
  for(const [field,limit] of Object.entries(SEO_LIMITS)){
   const value=trim(data?.[field],limit);
   if(value)result[field]=value;
  }
+ if(Array.isArray(data?.seoRelacionados))result.seoRelacionados=relatedIds(data.seoRelacionados);
  return result;
 }
 

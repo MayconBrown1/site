@@ -1,4 +1,4 @@
-import {productSeoEditor} from "/admin/product-seo-editor.js?v=2";
+import {productSeoEditor} from "/admin/product-seo-editor.js?v=3";
 import {merchantChoice} from "/admin/merchant-choice.js?v=2";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-auth.js";
 import { getFirestore, collection, getDocs, doc, getDoc, addDoc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore.js";
@@ -100,7 +100,7 @@ if (!category) {
   const sessionView = document.querySelector("#session-view");
   const adminView = document.querySelector("#admin-view");
   const productForm = document.querySelector("#product-form");
-  const seo = productSeoEditor(productForm, catalog.itemLabel === "matriz" ? "matriz" : "software", productForm.querySelector(".form-actions"));
+  const seo = productSeoEditor(productForm, catalog.itemLabel === "matriz" ? "matriz" : "software", productForm.querySelector(".form-actions"), () => products);
   const formTitle = document.querySelector("#form-title");
   const formStatus = document.querySelector("#form-status");
   const saveButton = document.querySelector("#save-button");
@@ -229,7 +229,7 @@ if (!category) {
       productForm.imagem.value = product.imagem || "";
       productForm.ordem.value = product.ordem ?? "";
       productForm.promocao.checked = Boolean(product.promocao);
-      seo.load(product);
+      seo.load(product,id);
       merchant.open(id,merchantOptInBlock(id,product.nome));
       formTitle.textContent = `Editar: ${product.nome || catalog.itemLabel}`;
       saveButton.textContent = "Salvar alterações";
