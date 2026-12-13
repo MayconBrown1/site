@@ -610,17 +610,42 @@ export async function deliver(device, env, net){
   const r=await net(device.endpoint,{method:'POST',headers,body:encrypted.body,redirect:'error'});
   return r.status;
 }
+// Generate the signing key inside the isolated database. It never leaves the
+// service as a file or response. Use externally managed secrets if provided.
+let keyLoad;
+async function pushConfig(env){
+  if (env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_JWK) return env;
+  if (!env.DB) throw new Error('Database unavailable');
+  const material=await (keyLoad??=(async()=>{
+    await env.DB.prepare('CREATE TABLE IF NOT EXISTS push_vapid_key (id INTEGER PRIMARY KEY CHECK(id=1), public_key TEXT NOT NULL, private_jwk TEXT NOT NULL)').run();
+    const read=()=>env.DB.prepare('SELECT public_key, private_jwk FROM push_vapid_key WHERE id=1').first();
+    let k=await read();
+    if (!k){
+      const pair=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'}, true, ['sign','verify']);
+      const raw=new Uint8Array(await crypto.subtle.exportKey('raw',pair.publicKey));
+      const pub=btoa(String.fromCharCode(...raw)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+      const priv=JSON.stringify({d:(await crypto.subtle.exportKey('jwk',pair.privateKey)).d});
+      await env.DB.prepare('INSERT OR IGNORE INTO push_vapid_key(id,public_key,private_jwk) VALUES (1,?,?)').bind(pub,priv).run();
+      k=await read();
+    }
+    if (!k) throw new Error('Key unavailable');
+    return k;
+  })().catch(e=>{keyLoad=undefined;throw e;}));
+  return {DB:env.DB,VAPID_PUBLIC_KEY:material.public_key,VAPID_PRIVATE_JWK:material.private_jwk};
+}
 export function buildRelay({net=(...args)=>fetch(...args),verify=owner,push=deliver}={}){
  return {async fetch(req,env,ctx){
   const path=new URL(req.url).pathname;
   if(path==='/estado' && req.method==='GET') {
-    const ready=Boolean(env.DB && env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_JWK);
-    return Response.json({ready,publicKey:ready?env.VAPID_PUBLIC_KEY:null},{status:ready?200:503,headers:originHeaders});
+    try {
+      const cfg=await pushConfig(env);
+      return Response.json({ready:true,publicKey:cfg.VAPID_PUBLIC_KEY},{headers:originHeaders});
+    }catch{return Response.json({ready:false},{status:503,headers:originHeaders});}
   }
   if(!['/dispositivos','/avisar'].includes(path))return resp(404);
   if(req.headers.get('Origin')!==SITE)return resp(403);
   if(req.method==='OPTIONS')return resp(204);
-  if(!env.DB||!env.VAPID_PUBLIC_KEY||!env.VAPID_PRIVATE_JWK)return resp(503);
+  if(!env.DB)return resp(503);
   try{
    if(path==='/dispositivos'){
     if(!['POST','DELETE'].includes(req.method))return resp(405);
@@ -650,11 +675,12 @@ export function buildRelay({net=(...args)=>fetch(...args),verify=owner,push=deli
    if(!Number.isFinite(date)||date>Date.now()+30000||date<Date.now()-600000)return resp(404);
    const sent=await env.DB.prepare('INSERT OR IGNORE INTO notified(id,issued) SELECT ?,? WHERE (SELECT count(*) FROM notified WHERE issued>?)<10').bind(id,date,Date.now()-60000).run();
    if(!sent.meta.changes)return resp(204);
+   const cfg=await pushConfig(env);
    ctx.waitUntil((async()=>{
     const {results}=await env.DB.prepare('SELECT endpoint,p256dh,auth FROM devices LIMIT 12').bind().all();
     await Promise.allSettled(results.map(async(device)=>{
       const {endpoint}=device;
-      const code=await push(device,env,net);
+      const code=await push(device,cfg,net);
       if(code===404||code===410)await env.DB.prepare('DELETE FROM devices WHERE endpoint=?').bind(endpoint).run();
     }));
     await env.DB.prepare('DELETE FROM notified WHERE issued<?').bind(Date.now()-86400000).run();
