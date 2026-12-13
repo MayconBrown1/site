@@ -1,0 +1,15 @@
+{
+  "id": "/painel-mensagens.html",
+  "name": "Mensagens do site | Maycon Brown",
+  "short_name": "Mensagens",
+  "start_url": "/painel-mensagens.html",
+  "scope": "/painel-mensagens.html",
+  "display": "standalone",
+  "lang": "pt-BR",
+  "background_color": "#f8fafc",
+  "theme_color": "#134e4a",
+  "icons": [
+    {"src":"/avisos-contato-192.png","type":"image/png","sizes":"192x192"},
+    {"src":"/avisos-contato-512.png","type":"image/png","sizes":"512x512"}
+  ]
+}

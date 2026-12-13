@@ -258,7 +258,16 @@
       };
 
       try {
-        await db.collection("contatos").add(dados);
+        const avisos = await import('/signal-migration.mjs?v=1').catch(() => null);
+        if (!avisos) await db.collection("contatos").add(dados);
+        else await avisos.sendContact({
+          db, firebase, datos:dados,
+          notify: ({id}) => fetch('https://avisos-contato-preview.brownn.workers.dev/avisar', {
+            method:'POST', credentials:'omit', keepalive:true,
+            headers:{'Content-Type':'text/plain;charset=UTF-8'},
+            body:JSON.stringify({id})
+          })
+        });
         status.textContent = "Mensagem enviada com sucesso!";
         status.classList.add("text-mint");
         document.getElementById("contatoForm").reset();
