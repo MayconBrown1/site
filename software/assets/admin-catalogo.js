@@ -1,4 +1,4 @@
-import {productSeoEditor} from "/admin/product-seo-editor.js?v=1";
+import {productSeoEditor} from "/admin/product-seo-editor.js?v=2";
 import {merchantChoice} from "/admin/merchant-choice.js?v=2";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-auth.js";
 import { getFirestore, collection, getDocs, doc, getDoc, addDoc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore.js";

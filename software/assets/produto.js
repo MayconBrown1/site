@@ -1,4 +1,4 @@
-import {applyProductSeo,noindexMissingProduct} from "/img/product-seo.js?v=1";
+import {applyProductSeo,noindexMissingProduct,productImageAlt} from "/img/product-seo.js?v=2";
 import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore.js";
 import { categoryUrl, formatPrice, getCatalogConfig, getCategoryFromPage, getFirebaseApp, setupMenu, siteFooter, siteHeader } from "./firebase.js";
 
@@ -44,7 +44,7 @@ if (!category || !id || !/^[A-Za-z0-9_-]{1,150}$/.test(id)) {
       media.className = "detail-media";
       const image = document.createElement("img");
       image.src = product.imagem || "/img/icone.png";
-      image.alt = name;
+      image.alt = product.imagem ? productImageAlt({name,seoTextoImagem:product.seoTextoImagem},catalog.itemLabel === "matriz"?"matriz":"software") : "";
       image.decoding = "async";
       media.append(image);
       if (product.promocao) {

@@ -1,4 +1,4 @@
-import {applyProductSeo,noindexMissingProduct} from "/img/product-seo.js?v=1";
+import {applyProductSeo,noindexMissingProduct,productImageAlt} from "/img/product-seo.js?v=2";
 import {validId,detailPath} from "/img/catalog-detail-url.js?v=1";
 const main=document.querySelector("[data-detail-kind]"), status=document.getElementById("detalhe-status"), card=document.getElementById("detalhe-item");
 const kind=main.dataset.detailKind, id=new URLSearchParams(location.search).get("id"), tools=kind==="ferramentas";
@@ -16,13 +16,13 @@ async function course(){
  const data=snap.data();
  if(!data||data.publicado!==true)return null;
  return {name:data.nome, description:data.descricao, image:urlSegura(data.imagem),
-  price:data.preco, category:data.modalidade, sale:urlSegura(data.link),seoTitulo:data.seoTitulo,seoDescricao:data.seoDescricao};
+  price:data.preco, category:data.modalidade, sale:urlSegura(data.link),seoTitulo:data.seoTitulo,seoDescricao:data.seoDescricao,seoTextoImagem:data.seoTextoImagem};
 }
 async function tool(){
- const {loadTools}=await import("/ferramentas/catalog-data.js?v=seo-1");
+ const {loadTools}=await import("/ferramentas/catalog-data.js?v=seo-2");
  const p=(await loadTools()).find(item=>item.id===id);
  if(!p)return null;
- return {name:p.name,description:p.descricao,image:p.image,price:p.price,category:p.grupo,sale:p.href,seoTitulo:p.seoTitulo,seoDescricao:p.seoDescricao};
+ return {name:p.name,description:p.descricao,image:p.image,price:p.price,category:p.grupo,sale:p.href,seoTitulo:p.seoTitulo,seoDescricao:p.seoDescricao,seoTextoImagem:p.seoTextoImagem};
 }
 function render(item){
  const body=make("div","mb-detail-info");
@@ -43,7 +43,7 @@ function render(item){
  }
  if(item.image){
   const figure=make("div","mb-detail-media"), img=make("img");
-  img.src=item.image;img.alt=item.name;img.decoding="async";
+  img.src=item.image;img.alt=productImageAlt(item,kind);img.decoding="async";
   img.addEventListener("error",()=>{figure.remove();card.classList.remove("mb-has-image");},{once:true});
   figure.append(img);card.classList.add("mb-has-image");card.append(figure);
  }
