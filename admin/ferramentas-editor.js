@@ -1,3 +1,4 @@
+import {isPrimaryOwner, isCatalogOwner, showAdmin, returnToAdminLogin} from "/admin/owner-access.js?v=1";
 import {productSeoEditor} from "/admin/product-seo-editor.js?v=3";
 import {merchantChoice} from "/admin/merchant-choice.js?v=2";
 import {editorDialog } from "/admin/editor-dialog.js?v=1";
@@ -7,7 +8,7 @@ import {getAuth,onAuthStateChanged,signOut} from 'https://www.gstatic.com/fireba
 import {getPrimaryAdminApp,setupMenu} from '/software/assets/firebase.js?v=ferramentas-editor-1';
 import {toolsApp,loadTools,saveTool,deleteTool} from '/ferramentas/catalog-data.js?v=editor-cards-1';
 const $=id=>document.getElementById(id);
-const auth=getAuth(toolsApp()), mainAuth=getAuth(getPrimaryAdminApp());
+const app=toolsApp(), auth=getAuth(app), mainAuth=getAuth(getPrimaryAdminApp());
 const editor=$('tools-editor'), form=$('tool-form'), save=$('tools-save'), cancel=$('tools-cancel'), status=$('save-status');
 let items=[],editing=null,canWrite=false,epoch=0;
 const modal=editorDialog($("editor-dialog"),()=>save.disabled);
@@ -81,13 +82,10 @@ async function sync(){
  const version=++epoch;
  const account=auth.currentUser, main=mainAuth.currentUser;
  canWrite=false;modal.close();editor.hidden=true;$('tools-auth').hidden=true;
- if(!account||!main||!account.email||account.email.toLowerCase()!==main.email?.toLowerCase()){
-   $('tools-state').textContent='Entre no painel com sua conta de administrador para editar.';
-   $('tools-auth').hidden=false;return;
+ if(!isPrimaryOwner(main)||!isCatalogOwner(account,app)||account.uid!=='Xx4xNvOm83cStIaDlRVo5e1wtXt1'){
+   returnToAdminLogin();return;
  }
- if(account.uid!=='Xx4xNvOm83cStIaDlRVo5e1wtXt1'){
-   $('tools-state').textContent='Esta conta não tem permissão para editar Ferramentas.';return;
- }
+ showAdmin();
  $('tools-state').textContent='Carregando catálogo…';
  try{
    const all=await loadTools({requireOnline:true,includeHidden:true});
