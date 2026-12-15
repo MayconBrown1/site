@@ -38,3 +38,19 @@ dialog#editor-dialog.edit-box :is(.mb-editor-close, #tools-cancel) {
 }
 dialog#editor-dialog.edit-box :is(.mb-editor-close, #tools-cancel):hover { background: #eaf4eb; }
 dialog#editor-dialog.edit-box #save-status[data-error="true"] { color: #a12229; }
+
+/* Reuse the software catalog cards without squeezing them into the old list column. */
+.admin-tools #tools-editor { grid-template-columns:minmax(0,1fr) }
+.admin-tools .catalog-editor-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(8px,2vw,22px) }
+@media (orientation:landscape) and (min-width:480px) {
+  .admin-tools .catalog-editor-grid { grid-template-columns:repeat(3,minmax(0,1fr)) }
+}
+.catalog-editor-grid .product-media { padding:clamp(7px,2vw,22px) }
+.catalog-editor-grid .product-body { padding:clamp(8px,2vw,22px); overflow-wrap:anywhere }
+.catalog-editor-grid .admin-card-actions { margin-top:0 }
+.catalog-editor-grid .admin-card-actions .button { min-width:0; max-width:100%; min-height:40px; padding:6px 10px }
+.catalog-editor-grid .button:disabled, #tools-delete:disabled { opacity:.55; cursor:wait }
+.catalog-card-caption { font-size:.8rem; margin:0 0 8px; overflow-wrap:anywhere }
+.catalog-card-preview img { max-width:100%; max-height:34vh; object-fit:contain }
+.catalog-card-preview p { white-space:pre-wrap; overflow-wrap:anywhere }
+#editor-notice[data-error="true"] {color:#a12229}

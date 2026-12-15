@@ -1,17 +1,18 @@
 import {productSeoEditor} from "/admin/product-seo-editor.js?v=3";
 import {merchantChoice} from "/admin/merchant-choice.js?v=2";
 import {editorDialog } from "/admin/editor-dialog.js?v=1";
+import {renderCatalogCards} from "/admin/catalog-editor-cards.js?v=1";
 import {detailPath} from '/img/catalog-detail-url.js?v=1';
 import {getAuth,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/11.9.1/firebase-auth.js';
 import {getPrimaryAdminApp,setupMenu} from '/software/assets/firebase.js?v=ferramentas-editor-1';
-import {toolsApp,loadTools,saveTool} from '/ferramentas/catalog-data.js?v=seo-3';
+import {toolsApp,loadTools,saveTool,deleteTool} from '/ferramentas/catalog-data.js?v=editor-cards-1';
 const $=id=>document.getElementById(id);
 const auth=getAuth(toolsApp()), mainAuth=getAuth(getPrimaryAdminApp());
 const editor=$('tools-editor'), form=$('tool-form'), save=$('tools-save'), cancel=$('tools-cancel'), status=$('save-status');
 let items=[],editing=null,canWrite=false,epoch=0;
 const modal=editorDialog($("editor-dialog"),()=>save.disabled);
-const add=$("editor-add"), notice=$("editor-notice");
-add.onclick=()=>{begin(null);say("");modal.open();};
+const add=$("editor-add"), notice=$("editor-notice"), remove=$("tools-delete");
+add.onclick=()=>{if(!canWrite||save.disabled)return;begin(null);say("");modal.open();};
 modal.onDismiss=()=>{begin(null);say("");};
 setupMenu();
 $('tools-logout').addEventListener('click',async event=>{
@@ -36,7 +37,7 @@ form.elements.oculta.addEventListener('change',refreshMerchant);
 function say(message,error=false){status.textContent=message;status.dataset.error=String(error);}
 function nextOrder(){return Math.min(10000, Math.max(0,...items.map(item=>item.ordem))+10);}
 function begin(product){
- editing=product?.id??null;
+ editing=product?.id??null;remove.hidden=!editing;
  form.reset();
  for(const key of fields)form.elements[key].value=product?.[key]??(key==='ordem'?nextOrder():'');
  form.elements.oculta.checked=product?.oculta===true;
@@ -46,19 +47,36 @@ function begin(product){
 
 }
 function list(){
- const children=items.map(p=>{
-  const item=document.createElement('li'), copy=document.createElement('span'), name=document.createElement('strong'), price=document.createElement('small');
-  name.textContent=p.name;price.textContent=p.price+' · '+p.grupo+(p.oculta?' · Oculta no site':'');
-  copy.append(name,price);
-  const edit=document.createElement('button');edit.type='button';edit.className='button';edit.textContent='Editar';edit.setAttribute('aria-label','Editar '+p.name);
-  edit.setAttribute('aria-haspopup','dialog');
-  edit.addEventListener('click',()=>{if(!canWrite||save.disabled)return;begin(p);say('');modal.open();});
-  const open=document.createElement('a');open.textContent='Ver página';open.href=detailPath('ferramentas',p.id);open.target='_blank';open.rel='noopener';
-  const actions=document.createElement('span');actions.className='edit-actions';if(!p.oculta&&open.getAttribute('href'))actions.append(open);actions.append(edit);
-  item.append(copy,actions);return item;
- });
- $('tools-list').replaceChildren(...children);
+ renderCatalogCards($('tools-list'),items.map(p=>({
+   id:p.id,name:p.name,description:p.descricao,image:p.image,alt:p.seoTextoImagem,price:p.price,
+   caption:p.grupo+(p.oculta?' · Oculta no site':''),href:p.oculta?'':detailPath('ferramentas',p.id)
+ })),{empty:'Nenhuma ferramenta cadastrada.',edit:openTool,remove:removeTool});
 }
+function openTool(id){
+ const product=items.find(item=>item.id===id);
+ if(!canWrite||save.disabled||!product)return;
+ begin(product);say('');modal.open();
+}
+async function removeTool(id){
+ const product=items.find(item=>item.id===id);
+ if(!canWrite||save.disabled||!product)return;
+ if(!confirm(`Excluir “${product.name}”? Esta ação não pode ser desfeita.`))return;
+ const feedback=modal.isOpen()?status:notice;
+ save.disabled=cancel.disabled=remove.disabled=add.disabled=true;
+ feedback.textContent='Excluindo…';feedback.dataset.error='false';
+ try {
+   await deleteTool(id,product.fromSeed===true);
+   items=items.filter(item=>item.id!==id);list();modal.close();begin(null);
+   notice.dataset.error='false';notice.textContent='Ferramenta excluída.';
+ }catch(error){
+   feedback.dataset.error='true';
+   feedback.textContent=error.code==='permission-denied'?'Sua conta não tem permissão para excluir esta ferramenta.':'Não foi possível excluir a ferramenta. Confira a conexão e tente novamente.';
+ }finally{
+   save.disabled=cancel.disabled=remove.disabled=add.disabled=false;
+   if(!modal.isOpen()&&notice.dataset.error!=='true')add.focus();
+ }
+}
+remove.onclick=()=>removeTool(editing);
 async function sync(){
  const version=++epoch;
  const account=auth.currentUser, main=mainAuth.currentUser;
@@ -87,7 +105,7 @@ form.addEventListener('submit',async e=>{
  refreshMerchant();
  const choice=merchant.selection();
  if(choice?.on&&!choice.before&&!confirm('Confirma que esta ferramenta é elegível e que você tem direito de vender e usar a imagem? A seleção não publica antes da conexão.'))return;
- save.disabled=true;cancel.disabled=true;say('Salvando…');
+ save.disabled=cancel.disabled=remove.disabled=true;say('Salvando…');
  const data=Object.fromEntries(new FormData(form)), current=editing;
  for(const key of ["seoTitulo","seoDescricao","seoTextoImagem"])delete data[key];
  Object.assign(data,seo.read());
@@ -103,10 +121,11 @@ form.addEventListener('submit',async e=>{
     catch(e){googleStatus=' A seleção não foi confirmada: '+e.message;}
    }
    modal.close();
+   notice.dataset.error='false';
    notice.textContent=(data.oculta?'Ferramenta salva e oculta do site.':'Ferramenta salva e visível no site.')+googleStatus;
    try{items=await loadTools({requireOnline:true,includeHidden:true});list();begin(null);}
    catch{notice.textContent='Ferramenta salva. Recarregue para atualizar a lista.';}
    add.focus();
  }catch(e){say(e.code==='permission-denied'?'Sua conta não pode salvar no catálogo.':e.message,true);}
- finally{save.disabled=false;cancel.disabled=false;}
+ finally{save.disabled=cancel.disabled=remove.disabled=false;}
 });

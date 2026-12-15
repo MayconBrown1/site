@@ -1,9 +1,11 @@
 import {seoFields} from "/img/product-seo.js?v=3";
-import {getFirestore, collection, getDocsFromServer, doc, setDoc} from 'https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore.js';
+import {getFirestore, collection, getDocsFromServer, doc, setDoc, deleteDoc} from 'https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore.js';
 import {getCatalogFirebaseApps} from '/software/assets/firebase.js?v=ferramentas-editor-1';
 
 export function toolsApp(){return getCatalogFirebaseApps()[0];}
 function toolsCollection(){return collection(getFirestore(toolsApp()),'catalogo_publico_ferramentas','catalogo','itens');}
+// A base item needs a durable marker; a plain delete would expose the seed again.
+const deletedSeedName = '[cadastro-base-excluido-v1]';
 const tidy=(val)=>typeof val==='string'?val.trim():'';
 function parseURL(value){
   const valueString=tidy(value);
@@ -60,12 +62,19 @@ export async function loadTools({requireOnline=false,includeHidden=false}={}){
   if(requireOnline&&seed.status==='rejected')throw seed.reason;
   if(live.status==='rejected')throw live.reason;
   if(seed.status==='rejected'&&live.status==='rejected')throw Error('Catálogo indisponível.');
-  const items=new Map();
+  const items=new Map(), seedIds=new Set();
   if(seed.status==='fulfilled'&&Array.isArray(seed.value))for(const p of seed.value){
     const item=normalizeTool(p.id,{nome:p.name,descricao:p.descricao,valor:p.price,link:p.href,imagem:p.image,grupo:p.grupo,ordem:p.ordem,...seoFields(p)});
-    if(item&&item.id)items.set(item.id,item);
+    if(item&&item.id){ seedIds.add(item.id); items.set(item.id,{...item,fromSeed:true}); }
   }
-  if(live.status==='fulfilled')for(const d of live.value.docs){const item=normalizeTool(d.id,d.data());if(item)items.set(d.id,item);}
+  if(live.status==='fulfilled')for(const d of live.value.docs){
+    const data=d.data();
+    if(data.oculta===true && data.nome===deletedSeedName && data.grupo===deletedSeedName){
+      items.delete(d.id); continue;
+    }
+    const item=normalizeTool(d.id,data);
+    if(item)items.set(d.id,{...item,fromSeed:seedIds.has(d.id)});
+  }
   return [...items.values()].filter(p=>includeHidden || !p.oculta).sort((a,b)=>a.ordem-b.ordem||a.nome.localeCompare(b.nome,'pt-BR'));
 }
 export async function saveTool(id, data){
@@ -73,4 +82,15 @@ export async function saveTool(id, data){
   const ref=id ? doc(toolsCollection(),id) : doc(toolsCollection());
   await setDoc(ref,p);
   return ref.id;
+}
+
+
+export async function deleteTool(id, fromSeed=false) {
+  if (typeof id !== 'string' || !id || id.includes('/')) throw Error('Cadastro inválido.');
+  const ref=doc(toolsCollection(),id);
+  if(!fromSeed){await deleteDoc(ref);return;}
+  await setDoc(ref,validateTool({
+    nome:deletedSeedName,grupo:deletedSeedName,descricao:'',valor:'0,00',
+    link:'/ferramentas/',imagem:'/img/icone.png',ordem:10000,oculta:true
+  }));
 }

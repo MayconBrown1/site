@@ -6,7 +6,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/software/assets/catalogo.css">
 <link rel="stylesheet" href="/img/brown-theme-v1.css">
-<link rel="stylesheet" href="/img/ferramentas-admin.css?v=editor-contraste-1">
+<link rel="stylesheet" href="/img/ferramentas-admin.css?v=editor-cards-1">
 <script defer src="/img/brown-theme-v1.js?v=editor-1"></script>
 </head><body data-mb-theme="catalog">
 <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
@@ -57,9 +57,9 @@
  <label>Ordem na lista<input name="ordem" type="number" min="0" max="10000" step="1" value="90" required></label>
  <div style="display:flex;align-items:center;gap:8px;margin:2px 0 12px"><input id="tool-hidden" name="oculta" type="checkbox" style="width:auto;min-height:auto"><label for="tool-hidden" style="display:inline;margin:0">Ocultar do site</label></div>
  <div><input id="merchant-center-opt-in" name="merchantCenterOptIn" type="checkbox" style="width:auto;min-height:auto" aria-describedby="merchant-center-help"> <label for="merchant-center-opt-in" style="display:inline">Enviar ao Merchant Center</label><small id="merchant-center-help" style="display:block">Desmarcado por padrão. A seleção não publica nada enquanto a integração não estiver conectada.</small></div>
-<div class="edit-actions"><button class="button button-primary" id="tools-save" type="submit">Salvar ferramenta</button><button class="button" type="button" id="tools-cancel">Cancelar</button></div>
+<div class="edit-actions"><button class="button button-primary" id="tools-save" type="submit">Salvar ferramenta</button><button class="button" type="button" id="tools-cancel">Cancelar</button><button class="button button-danger" id="tools-delete" type="button" hidden>Excluir</button></div>
  </form>
  <p id="save-status" role="status"></p></dialog>
- <div class="edit-box"><h2>Catálogo atual</h2><a href="/ferramentas/" target="_blank" rel="noopener">Ver página pública</a><div class="mb-editor-toolbar"><button class="button button-secondary mb-editor-add" type="button" id="editor-add" aria-haspopup="dialog" aria-controls="editor-dialog"><span aria-hidden="true">+</span> Nova ferramenta</button></div><p id="editor-notice" role="status"></p><ul id="tools-list"></ul></div>
+ <div class="edit-box"><h2>Catálogo atual</h2><a href="/ferramentas/" target="_blank" rel="noopener">Ver página pública</a><div class="mb-editor-toolbar"><button class="button button-secondary mb-editor-add" type="button" id="editor-add" aria-haspopup="dialog" aria-controls="editor-dialog"><span aria-hidden="true">+</span> Nova ferramenta</button></div><p id="editor-notice" role="status"></p><div id="tools-list" class="product-grid catalog-editor-grid"></div></div>
 </section></section></main>
-<script type="module" src="/admin/ferramentas-editor.js?v=merchant-2-seo-3"></script></body></html>
+<script type="module" src="/admin/ferramentas-editor.js?v=editor-cards-1"></script></body></html>
