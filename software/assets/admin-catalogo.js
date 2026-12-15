@@ -1,9 +1,12 @@
+import {isPrimaryOwner, isCatalogOwner, showAdmin, lockAdmin, returnToAdminLogin} from "/admin/owner-access.js?v=1";
 import {productSeoEditor} from "/admin/product-seo-editor.js?v=3";
 import {merchantChoice} from "/admin/merchant-choice.js?v=2";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-auth.js";
 import { getFirestore, collection, getDocs, doc, getDoc, addDoc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore.js";
 import {editorDialog, catalogUrlInput } from "/admin/editor-dialog.js?v=1";
 import { categoryUrl, formatPrice, getCatalogConfig, getCategoryFromPage, getFirebaseApp, getPrimaryAdminApp, productUrl, setupMenu, siteHeader } from "./firebase.js";
+
+lockAdmin();
 
 const category = getCategoryFromPage();
 const catalog = getCatalogConfig();
@@ -312,24 +315,20 @@ if (!category) {
     window.location.replace("/admin/login.html");
   });
 
-  function returnToGeneralLogin() {
-    const next = `${location.pathname}${location.search}`;
-    window.location.replace(`/admin/login.html?next=${encodeURIComponent(next)}`);
-  }
+  function returnToGeneralLogin() { returnToAdminLogin(); }
 
   let stopCatalogObserver;
   onAuthStateChanged(primaryAuth, (primaryUser) => {
-    if (!primaryUser) {
+    if (!isPrimaryOwner(primaryUser)) {
+      if (stopCatalogObserver) stopCatalogObserver();
+      adminView.hidden=true;
       returnToGeneralLogin();
       return;
     }
 
     if (stopCatalogObserver) stopCatalogObserver();
     stopCatalogObserver = onAuthStateChanged(auth, async (catalogUser) => {
-      const sameUser = catalogUser
-        && catalogUser.email
-        && primaryUser.email
-        && catalogUser.email.toLowerCase() === primaryUser.email.toLowerCase();
+      const sameUser = isCatalogOwner(catalogUser,app);
 
       if (!sameUser) {
         await signOut(auth).catch(() => {});
@@ -340,6 +339,7 @@ if (!category) {
       adminMenu.append(document.querySelector("#logout"));
       sessionView.hidden = true;
       adminView.hidden = false;
+      showAdmin();
       try {
         await loadProducts();
       } catch (error) {
