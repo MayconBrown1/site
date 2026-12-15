@@ -1,3 +1,4 @@
+import {isPrimaryOwner, showAdmin, lockAdmin, returnToAdminLogin} from "/admin/owner-access.js?v=1";
 import {productSeoEditor} from "/admin/product-seo-editor.js?v=3";
 import {merchantChoice} from "/admin/merchant-choice.js?v=2";
 import {editorDialog } from "/admin/editor-dialog.js?v=1";
@@ -37,8 +38,8 @@ $("tools-logout").onclick=async()=>{
 onAuthStateChanged(auth,user=>{
   stop?.(); authorized=false; modal.close(); editor.hidden=true; $("tools-auth").hidden=!!user;
   items=[]; list.replaceChildren(); reset();
-  if(!user){state.textContent="Entre com sua conta de administrador.";return;}
-  if(user.uid!=="V2V9wAwTj9M29hO0wwblfZSLHCm2"){state.textContent="Sua conta não tem acesso ao editor de Cursos.";return;}
+  if(!isPrimaryOwner(user)){returnToAdminLogin();return;}
+  showAdmin();
   state.textContent="Carregando cursos…";
   stop=onSnapshot(cursos,snap=>{
     authorized=true; editor.hidden=false; state.textContent="";
