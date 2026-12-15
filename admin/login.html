@@ -26,8 +26,8 @@
   </div>
 
   <script type="module">
+    import {isPrimaryOwner,isOwnerEmail,isCatalogOwner,adminDestination} from "/admin/owner-access.js?v=1";
     import {
-      createUserWithEmailAndPassword,
       getAuth,
       signInWithEmailAndPassword,
       signOut
@@ -43,33 +43,14 @@
     const errorElement = document.getElementById("erro");
 
     function getDestination() {
-      const next = new URLSearchParams(location.search).get("next");
-      return next && next.startsWith("/") && !next.startsWith("//")
-        ? next
-        : "/admin/index.html";
+      return adminDestination(new URLSearchParams(location.search).get("next"));
     }
-
-    async function signInOrCreateCatalogUser(app, email, password) {
-      const catalogAuth = getAuth(app);
-      try {
-        await signInWithEmailAndPassword(catalogAuth, email, password);
-      } catch (signInError) {
-        const canCreateMissingUser = [
-          "auth/invalid-credential",
-          "auth/user-not-found",
-          "auth/wrong-password"
-        ].includes(signInError.code);
-        if (!canCreateMissingUser) throw signInError;
-
-        try {
-          await createUserWithEmailAndPassword(catalogAuth, email, password);
-        } catch (createError) {
-          await signOut(catalogAuth).catch(() => {});
-          if (createError.code === "auth/email-already-in-use") {
-            throw new Error(`A conta de ${email} já existe no projeto ${app.options.projectId}, mas usa outra senha. Redefina essa conta no Firebase Authentication para usar a mesma senha do acesso geral.`);
-          }
-          throw signInError;
-        }
+    async function signInCatalog(app,email,password) {
+      const catalogAuth=getAuth(app);
+      const {user}=await signInWithEmailAndPassword(catalogAuth,email,password);
+      if(!isCatalogOwner(user,app)) {
+        await signOut(catalogAuth);
+        throw Error("Conta sem acesso ao painel.");
       }
     }
 
@@ -84,15 +65,24 @@
         return;
       }
 
+      if (!isOwnerEmail(email)) {
+        errorElement.textContent = "Área restrita à conta proprietária.";
+        errorElement.classList.remove("hidden");
+        return;
+      }
       loginButton.disabled = true;
       loginButton.textContent = "Entrando…";
       try {
-        await signInWithEmailAndPassword(auth, email, password);
+        const {user}=await signInWithEmailAndPassword(auth, email, password);
+        if(!isPrimaryOwner(user)){
+          await signOut(auth);
+          throw Error("Conta sem acesso ao painel.");
+        }
         loginButton.textContent = "Preparando catálogos…";
-        await Promise.all(catalogApps.map((app) => signInOrCreateCatalogUser(app, email, password)));
+        await Promise.all(catalogApps.map((app) => signInCatalog(app, email, password)));
         window.location.replace(getDestination());
       } catch (error) {
-        errorElement.textContent = error.message || "Não foi possível entrar.";
+        errorElement.textContent = "Não foi possível entrar em todos os catálogos. Confira sua senha e tente novamente.";
         errorElement.classList.remove("hidden");
         loginButton.disabled = false;
         loginButton.textContent = "Entrar";
