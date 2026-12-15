@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html data-admin-pending lang="pt-br">
   <head>
 
     <!-- Google tag (gtag.js) -->
@@ -91,6 +91,7 @@
   <link rel="stylesheet" href="/img/brown-theme-v1.css">
   <link rel="stylesheet" href="/img/brown-admin-menu.css?v=2">
   <script defer src="/img/brown-theme-v1.js?v=menu-cursos-1"></script>
+<style>html[data-admin-pending] body{visibility:hidden}html[data-admin-pending]::before{content:"Conferindo acesso ao painel…";display:block;padding:2rem;font:1rem system-ui}</style>
 </head>
     <body data-mb-theme="admin" class="bg-gray-50 text-gray-800">
       <!-- Navbar -->
@@ -287,6 +288,7 @@
 
   <!-- Firebase Auth: Proteção e Logout -->
   <script type="module">
+    import {isPrimaryOwner, showAdmin, lockAdmin, returnToAdminLogin} from "/admin/owner-access.js?v=1";
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-app.js";
     import { getAuth, onAuthStateChanged, signOut }
 from "https://www.gstatic.com/firebasejs/11.9.1/firebase-auth.js";
@@ -365,10 +367,8 @@ function atualizarBadge(count) {
     // Verifica se o usuário está logado
     onAuthStateChanged(auth, (user) => {
 
-  if (!user) {
-    window.location.href = "/admin/login.html";
-    return;
-  }
+  if (!isPrimaryOwner(user)) { returnToAdminLogin(); return; }
+  showAdmin();
 
   const contatosRef = collection(db, "contatos");
 
