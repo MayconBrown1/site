@@ -6,7 +6,15 @@ const catalogProjects = new Set(["ferramentas-e-utilitarios","matriz-esportes"])
 export const isCatalogOwner = (user, app) => isOwnerEmail(user?.email)
   && catalogProjects.has(app?.options?.projectId);
 export function showAdmin() { document.documentElement.removeAttribute("data-admin-pending"); }
-export function lockAdmin() { document.documentElement.setAttribute("data-admin-pending", ""); }
+export function lockAdmin() {
+  if (!document.getElementById("owner-pending-style")) {
+    const style = document.createElement("style");
+    style.id = "owner-pending-style";
+    style.textContent = 'html[data-admin-pending] body{visibility:hidden}html[data-admin-pending]::before{content:"Conferindo acesso ao painel…";display:block;padding:2rem;font:1rem system-ui}';
+    document.head.append(style);
+  }
+  document.documentElement.setAttribute("data-admin-pending", "");
+}
 export function returnToAdminLogin() {
   lockAdmin();
   const next = location.pathname + location.search;
