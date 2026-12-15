@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html data-admin-pending lang="pt-br">
 <head>
   <link rel="manifest" href="/contato-avisos.webmanifest">
   <link rel="apple-touch-icon" href="/avisos-contato-192.png">
@@ -60,6 +60,7 @@
   <link rel="stylesheet" href="/img/brown-theme-v1.css">
   <link rel="stylesheet" href="/img/brown-admin-menu.css?v=2">
   <script defer src="/img/brown-theme-v1.js?v=menu-cursos-1"></script>
+<style>html[data-admin-pending] body{visibility:hidden}html[data-admin-pending]::before{content:"Conferindo acesso ao painel…";display:block;padding:2rem;font:1rem system-ui}</style>
 </head>
 <body data-mb-theme="admin" class="bg-gray-50 text-gray-800">
 
@@ -134,6 +135,7 @@
 
   <!-- Firebase v11 Módulo -->
   <script type="module">
+    import {isPrimaryOwner, showAdmin, lockAdmin, returnToAdminLogin} from "/admin/owner-access.js?v=1";
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-app.js";
     import {
       getFirestore, collection, orderBy, onSnapshot,
@@ -154,15 +156,6 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     const auth = getAuth(app);
-    import('/contact-notifications-client.mjs?v=1').then(({installContactNotificationControls}) => {
-      installContactNotificationControls({
-        auth, onAuthStateChanged,
-        endpoint:'https://avisos-contato-preview.brownn.workers.dev',
-        root:document.getElementById('avisos-contato')
-      });
-    }).catch(() => {});
-
-
     const tbody = document.getElementById("contatoList");
     const modal = document.getElementById("modal");
     const modalMensagem = document.getElementById("modalMensagem");
@@ -224,10 +217,6 @@
     }
 
     // ── Autenticação ─────────────────────────────────────────────────────
-    onAuthStateChanged(auth, (user) => {
-      if (!user) window.location.href = "/admin/login.html";
-    });
-
     document.getElementById("logout").addEventListener("click", () => {
       signOut(auth).then(() => { window.location.href = "/admin/login.html"; });
     });
@@ -239,7 +228,28 @@
     const contatosRef = collection(db, "contatos");
     const q = query(contatosRef, orderBy("data", "desc"));
 
-    onSnapshot(q, (snapshot) => {
+    let stopMessages, notificationsInstalled=false;
+    onAuthStateChanged(auth, user => {
+      stopMessages?.(); stopMessages=undefined;
+      if (!isPrimaryOwner(user)) {
+        tbody.replaceChildren();
+        returnToAdminLogin();
+        return;
+      }
+      showAdmin();
+      if (!notificationsInstalled) {
+        notificationsInstalled=true;
+        import('/contact-notifications-client.mjs?v=1').then(({installContactNotificationControls}) => {
+      installContactNotificationControls({
+        auth, onAuthStateChanged,
+        endpoint:'https://avisos-contato-preview.brownn.workers.dev',
+        root:document.getElementById('avisos-contato')
+      });
+    }).catch(() => {});
+      }
+      stopMessages=onSnapshot(q, renderMessages);
+    });
+    function renderMessages(snapshot) {
       tbody.innerHTML = "";
       let naoLidas = 0;
 
@@ -298,7 +308,7 @@
 
       atualizarBadge(naoLidas);
       primeiraRenderizacao = false;
-    });
+    }
 
     // ── Apagar mensagem ───────────────────────────────────────────────────
     window.apagarMensagem = function(id) {
